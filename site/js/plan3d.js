@@ -14,8 +14,8 @@ const OVERVIEW_TARGET = new THREE.Vector3(0, 0, 1);
 const COURT_CENTER = new THREE.Vector3(0, 1.0, 0);
 const EYE_OFFSET = new THREE.Vector3(0, 0.75, 0);   // hauteur des yeux au-dessus du dossier
 const PICK_RADIUS = 1.0;                             // m, distance max entre le clic et le centre d'un siège
-const SELECT_COLOR = 0xffc53d;
-const HOVER_COLOR = 0xffffff;
+const SEAT_GREEN = new THREE.Color(0x16c060);   // siège choisi
+const SEAT_HOVER = new THREE.Color(0xd9f7e6);   // siège survolé
 const HOVER_GLOW = new THREE.Color(0x3a4f8a);
 const NO_GLOW = new THREE.Color(0x000000);
 const REDUCED = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -120,16 +120,9 @@ function mount(container, { onPick, onHover, onFocus } = {}) {
   let focusFit = 0;              // distance qui cadre le bloc entier
   let hoverBlock = null;
   const selected = new Set();
-  const markers = new Map();     // id -> { mesh, born, dying } (repères de sélection animés)
-  const markerGeo = new THREE.ConeGeometry(0.22, 0.4, 14);
-  markerGeo.rotateX(Math.PI);    // pointe vers le bas, au-dessus du siège
-  const selMat = new THREE.MeshBasicMaterial({ color: SELECT_COLOR });
-  const hoverMat = new THREE.MeshBasicMaterial({ color: HOVER_COLOR });
-  const hoverMarker = new THREE.Mesh(markerGeo, hoverMat);
-  hoverMarker.visible = false;
-  hoverMarker.scale.setScalar(0.001);
-  let hoverScale = 0, hoverWanted = 0;
-  scene.add(hoverMarker);
+  // Sièges choisis : le fauteuil lui-même passe au vert (couleur des sommets du bloc), avec un fondu.
+  const painted = new Map();     // id -> { t, want } intensité du vert (0 = couleur d'origine, 1 = vert)
+  let hoverId = null, hoverT = 0, hoverWanted = 0;
 
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -190,59 +183,105 @@ function mount(container, { onPick, onHover, onFocus } = {}) {
     return best;
   }
 
-  function placeMarker(mesh, id) {
-    const s = seats.get(id);
-    mesh.position.copy(s.pos).add(new THREE.Vector3(0, 0.75, 0));
+  // Chaque bloc de sièges est un seul maillage : on rattache chaque sommet au siège le plus proche,
+  // puis on lui donne une couleur propre (la couleur du matériau passe dans les sommets).
+  function prepareSeatColors() {
+    const CELL = 0.6, R2 = 0.5 * 0.5;
+    const key = (x, z) => x + "," + z;
+    const byBlock = new Map();
+    for (const [id, s] of seats) {
+      if (!byBlock.has(s.block)) byBlock.set(s.block, []);
+      byBlock.get(s.block).push(id);
+    }
+    const v = new THREE.Vector3();
+    for (const [b, mesh] of blockMeshes) {
+      const ids = byBlock.get(b);
+      if (!ids) continue;
+      const g = mesh.geometry, pos = g.attributes.position, n = pos.count;
+      const base = mesh.material.color.clone();
+      mesh.material.color.set(0xffffff);
+      mesh.material.vertexColors = true;
+      mesh.material.needsUpdate = true;
+      const col = new THREE.BufferAttribute(new Float32Array(n * 3), 3);
+      for (let i = 0; i < n; i++) col.setXYZ(i, base.r, base.g, base.b);
+      g.setAttribute("color", col);
+      const grid = new Map();
+      for (const id of ids) {
+        const s = seats.get(id);
+        s.verts = []; s.base = base; s.colors = col;
+        const k = key(Math.floor(s.pos.x / CELL), Math.floor(s.pos.z / CELL));
+        if (!grid.has(k)) grid.set(k, []);
+        grid.get(k).push(s);
+      }
+      for (let i = 0; i < n; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+        const cx = Math.floor(v.x / CELL), cz = Math.floor(v.z / CELL);
+        let best = null, bd = R2;
+        for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+          const cell = grid.get(key(cx + dx, cz + dz));
+          if (!cell) continue;
+          for (const s of cell) {
+            if (Math.abs(v.y - s.pos.y) > 0.9) continue;
+            const d = (s.pos.x - v.x) ** 2 + (s.pos.z - v.z) ** 2;
+            if (d < bd) { bd = d; best = s; }
+          }
+        }
+        if (best) best.verts.push(i);
+      }
+    }
   }
 
-  // Les repères apparaissent avec un petit rebond et disparaissent en se rétractant ;
-  // seuls les sièges ajoutés ou retirés s'animent.
+  const tmpColor = new THREE.Color();
+  function paintSeat(id) {
+    const s = seats.get(id);
+    if (!s || !s.verts) return;
+    const p = painted.get(id);
+    const sel = p ? p.t : 0;
+    const hov = id === hoverId ? hoverT : 0;
+    tmpColor.copy(s.base).lerp(SEAT_HOVER, hov * (1 - sel)).lerp(SEAT_GREEN, sel);
+    for (const i of s.verts) s.colors.setXYZ(i, tmpColor.r, tmpColor.g, tmpColor.b);
+    s.colors.needsUpdate = true;
+  }
+
   function setSelected(ids) {
     selected.clear();
     ids.forEach((id) => selected.add(id));
     if (!ready) return;
-    const now = performance.now();
-    for (const [id, m] of markers) {
-      if (!selected.has(id) && !m.dying) m.dying = now;
-    }
+    for (const [id, p] of painted) if (!selected.has(id)) p.want = 0;
     for (const id of selected) {
       if (!seats.has(id)) continue;
-      const m = markers.get(id);
-      if (m) { m.dying = 0; continue; }
-      const mesh = new THREE.Mesh(markerGeo, selMat);
-      placeMarker(mesh, id);
-      mesh.scale.setScalar(0.001);
-      scene.add(mesh);
-      markers.set(id, { mesh, born: now, dying: 0, phase: Math.random() * Math.PI * 2 });
+      const p = painted.get(id);
+      if (p) p.want = 1; else painted.set(id, { t: 0, want: 1 });
     }
   }
 
   function setHover(id) {
     if (!id || !seats.has(id)) { hoverWanted = 0; return; }
-    placeMarker(hoverMarker, id);
-    hoverWanted = 0.8;
+    if (id !== hoverId) {
+      const old = hoverId;
+      hoverId = id; hoverT = 0;
+      if (old) paintSeat(old);
+    }
+    hoverWanted = 1;
   }
 
-  function animateMarkers(now) {
-    for (const [id, m] of markers) {
-      let sc;
-      if (m.dying) {
-        const k = REDUCED ? 1 : Math.min(1, (now - m.dying) / 220);
-        sc = 1 - easeInCubic(k);
-        if (k >= 1) { scene.remove(m.mesh); markers.delete(id); continue; }
-      } else {
-        const k = REDUCED ? 1 : Math.min(1, (now - m.born) / 420);
-        sc = easeOutBack(k);
-      }
-      const s = seats.get(id);
-      m.mesh.scale.setScalar(Math.max(0.001, sc));
-      m.mesh.position.y = s.pos.y + 0.75 + (REDUCED ? 0 : Math.sin(now * 0.003 + m.phase) * 0.08);
-      m.mesh.rotation.y = REDUCED ? 0 : now * 0.0015 + m.phase;
-      m.mesh.visible = !viewMode;   // le repère est au niveau des yeux : masqué en point de vue
+  // Fondu vers le vert à la sélection, retour à la couleur d'origine au retrait.
+  function animateMarkers() {
+    const a = REDUCED ? 1 : 0.22;
+    for (const [id, p] of painted) {
+      const before = p.t;
+      p.t += (p.want - p.t) * a;
+      if (Math.abs(p.want - p.t) < 0.01) p.t = p.want;
+      if (p.t !== before || id === hoverId) paintSeat(id);
+      if (p.t === 0 && p.want === 0) painted.delete(id);
     }
-    hoverScale += (hoverWanted - hoverScale) * (REDUCED ? 1 : 0.25);
-    hoverMarker.visible = hoverScale > 0.02 && !viewMode;
-    hoverMarker.scale.setScalar(Math.max(0.001, hoverScale));
+    if (hoverId) {
+      const before = hoverT;
+      hoverT += (hoverWanted - hoverT) * a;
+      if (Math.abs(hoverWanted - hoverT) < 0.01) hoverT = hoverWanted;
+      if (hoverT !== before && !painted.has(hoverId)) paintSeat(hoverId);
+      if (hoverT === 0 && hoverWanted === 0) { const old = hoverId; hoverId = null; paintSeat(old); }
+    }
   }
 
   // Déplacement de caméra en orbite : la cible glisse, la caméra tourne autour d'elle (sans couper
@@ -473,6 +512,7 @@ function mount(container, { onPick, onHover, onFocus } = {}) {
     }
     for (const b of blockBoxes.values()) { b.expandByScalar(0.5); b.max.y += 0.6; }
     if (!box.isEmpty()) { box.expandByScalar(1.2); seatBox.copy(box); }
+    prepareSeatColors();
     ready = true;
     // Entrée en scène : la salle apparaît en fondu, la caméra arrive en tournant depuis plus haut.
     el.style.opacity = "1";
