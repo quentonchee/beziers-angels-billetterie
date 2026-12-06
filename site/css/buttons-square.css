@@ -1,0 +1,11 @@
+/* Boutons carrés, dans toutes les versions : coins droits, plus de pilules ni de biais.
+   Chargé en dernier (après la feuille de la version) pour l'emporter partout. */
+.btn, .chip, .account-btn, .legend-btn, .legend-find, .remove, .dialog-x,
+.zoom, .zoom button, .zoom button.zoom-reset, .block-bar .btn, .plan-views .btn,
+.nav a.nav-strong, .top-cta, .version-switch, .version-switch span {
+  border-radius: 0 !important;
+  -webkit-clip-path: none !important;
+  clip-path: none !important;
+}
+/* Version 1 : les boutons étaient en biais ; on garde un léger retrait de texte sans la découpe */
+[data-version="1"] .btn, [data-version="1"] .legend-find { padding-left: 1.3rem; padding-right: 1.3rem; }

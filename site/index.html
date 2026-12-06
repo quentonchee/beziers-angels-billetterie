@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14296b">
+  <title>Béziers Angels</title>
+  <meta name="description" content="Site officiel des Béziers Angels, volley-ball. Actualités, équipes, billetterie et places PMR.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=13">
+  <script>
+    /* Maquette : version d'interface (0 = actuelle, 1 à 3 = propositions), choisie sur versions.html */
+    (function () {
+      var q = new URLSearchParams(location.search);
+      if (!q.get("version") && !localStorage.getItem("ba-version")) { location.replace("versions.html"); return; }
+      var v = q.get("version") || localStorage.getItem("ba-version") || "0";
+      if (!/^[0-3]$/.test(v)) v = "0";
+      if (q.get("version") && !q.get("preview")) localStorage.setItem("ba-version", v);
+      document.documentElement.dataset.version = v;
+      if (q.get("preview")) document.documentElement.classList.add("is-preview");
+      if (v !== "0") document.write('<link rel="stylesheet" href="css/versions/v' + v + '.css?v=14">');
+      document.write('<link rel="stylesheet" href="css/buttons-square.css?v=1">');
+    })();
+  </script>
+</head>
+<body>
+
+<!-- Maquette : rappel de la version affichée, lien vers le choix des versions -->
+<a class="version-switch" href="versions.html" id="version-switch">Maquette · <b id="version-name">Version actuelle</b> <span>Changer</span></a>
+<script>
+  document.getElementById("version-name").textContent =
+    ["Version actuelle", "Version 1 · Tribune", "Version 2 · Billet", "Version 3 · Arène"][+document.documentElement.dataset.version];
+</script>
+
+<a class="skip" href="#app">Aller au contenu</a>
+
+<!-- ============ EN-TÊTE (menu construit par app.js, même arborescence que le site officiel) ============ -->
+<header class="top">
+  <nav id="util" class="util" aria-label="Accès rapides"></nav>
+  <div class="top-in">
+    <a href="#accueil" class="logo" aria-label="Béziers Angels, accueil">
+      <img src="assets/logo.png" alt="Béziers Angels">
+    </a>
+    <nav id="nav" class="nav" aria-label="Navigation principale"></nav>
+    <div class="top-actions">
+      <a class="btn btn-accent btn-small top-cta" href="#billetterie">Billetterie</a>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<!-- Barre fixe billetterie (téléphone) -->
+<div class="mobile-bar" id="mobile-bar">
+  <div>
+    <span id="bar-count">Aucune place</span>
+    <strong id="bar-total">0 €</strong>
+  </div>
+  <button type="button" class="btn btn-accent" id="bar-next" disabled>Continuer</button>
+</div>
+
+<!-- ============ PIED DE PAGE (même contenu que le site officiel) ============ -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-brand">
+      <img src="assets/logo.png" alt="Béziers Angels" class="foot-logo">
+      <p class="foot-tag">Volley-ball · Palais des Sports Béziers Méditerranée</p>
+      <a class="btn btn-accent btn-small" href="#billetterie">Acheter mes places</a>
+    </div>
+    <div class="foot-grid">
+      <div class="foot-col">
+        <h3>Club</h3>
+        <ul class="foot-list">
+          <li><a href="#business-club">Business club</a></li>
+          <li><a href="#devenir-partenaire">Devenir partenaire</a></li>
+          <li><a href="#nos-partenaires">Nos partenaires</a></li>
+          <li><a href="#galerie">Galerie photos</a></li>
+          <li><a href="#presse">Presse</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Billetterie</h3>
+        <ul class="foot-list">
+          <li><a href="#billetterie">Matchs à domicile</a></li>
+          <li><a href="#billetterie">Places PMR</a></li>
+          <li><a href="#boutique">Boutique</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Nous trouver</h3>
+        <p class="small">Palais des Sports Béziers Méditerranée<br>30 Rue Suzanne Noël<br>34500 Béziers</p>
+        <p class="small">Du lundi au vendredi, 10h00 – 17h00<br><a href="tel:+33467280128">04.67.28.01.28</a><br><a href="mailto:contact@beziers-angels.com">contact@beziers-angels.com</a></p>
+      </div>
+      <div class="foot-col">
+        <h3>Restez informé</h3>
+        <p class="small">Recevez les actualités du club dans votre boîte mail.</p>
+        <form class="newsletter" id="newsletter" novalidate>
+          <label class="sr" for="nl-email">Email</label>
+          <input id="nl-email" type="email" placeholder="Votre email" required>
+          <button class="btn btn-accent btn-small" type="submit">Envoyer</button>
+        </form>
+      </div>
+    </div>
+    <div class="foot-legal">
+      <span class="small">© Béziers Angels</span>
+      <a class="small" href="#mentions">Mentions légales</a>
+      <a class="small" href="#cgv">CGV</a>
+      <a class="small" href="https://www.beziers-angels.com/" target="_blank" rel="noopener">Site officiel</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Mon espace (démo) -->
+<dialog id="account-dialog" class="dialog">
+  <div class="dialog-head"><h3>Mon espace</h3><button type="button" class="dialog-x" data-close-dialog aria-label="Fermer">×</button></div>
+  <div id="account-view"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script src="js/data.js?v=13"></script>
+<script src="js/seats-data.js?v=13"></script>
+<script src="js/data-content.js?v=13"></script>
+<script type="module" src="js/plan3d.js?v=13"></script>
+<script src="js/app.js?v=13"></script>
+</body>
+</html>

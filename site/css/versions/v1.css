@@ -1,0 +1,157 @@
+/* ==========================================================================
+   Version 1 · « Tribune » — angulaire et sportive.
+   Mêmes couleurs que la base. Coins vifs, boutons en biais, titres en capitales italiques,
+   étapes en flèches, panier en billet. Se charge par-dessus style.css.
+   ========================================================================== */
+
+:root {
+  --r-lg: 0px;
+  --r-md: 0px;
+  --bg-2: #eef0f6;
+  --slant: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  --shadow: 0 18px 40px -24px rgba(11, 24, 64, .55);
+}
+body { background: var(--bg-2); }
+h1, h2, h3, .page-head h1, .sub-h { text-transform: uppercase; font-style: italic; letter-spacing: -.01em; }
+h2 { font-size: clamp(2.3rem, 7vw, 3.6rem); }
+h2::after { content: ""; display: block; width: 56px; height: 6px; margin-top: 10px; background: var(--pink); transform: skewX(-20deg); }
+.shop h1::after, .hero h1::after { display: none; }
+
+/* Boutons en biais */
+.btn {
+  border-radius: 0; border: 0; clip-path: var(--slant); padding: .8rem 1.6rem;
+  font: 800 1.05rem/1 var(--display); text-transform: uppercase; letter-spacing: .04em; font-style: italic;
+}
+.btn-ghost { background: var(--navy); color: #fff; }
+.btn-ghost:hover { background: var(--navy-deep); }
+.btn-glass { background: #fff; color: var(--navy-deep); backdrop-filter: none; }
+.btn-glass:hover { background: var(--gold); }
+.btn-small { padding: .55rem 1.2rem; font-size: .95rem; }
+
+/* En-tête : barre bleu nuit, logo sur un éclat blanc */
+.top { background: var(--navy-deep); border-bottom: 4px solid var(--pink); backdrop-filter: none; }
+.logo { background: #fff; clip-path: var(--slant); padding: 4px 18px; }
+.logo img { height: 40px; }
+.menu-btn span { background: #fff; }
+.nav.is-open { background: var(--navy-deep); top: 68px; }
+.nav.is-open a, .nav.is-open .dd-btn { color: #fff; border-color: rgba(255,255,255,.14); }
+.nav.is-open .dd-menu a { color: #cfd8ef; }
+@media (min-width: 900px) {
+  .nav a, .dd-btn { color: #fff; text-transform: uppercase; font: 800 1.05rem var(--display); letter-spacing: .04em; font-style: italic; }
+  .nav a:hover, .dd-btn:hover, .nav a.is-current { color: #ff5c9d; }
+  .dd-menu { border-radius: 0; border: 0; border-top: 4px solid var(--pink); }
+  .dd-menu a { border-radius: 0; color: var(--ink); text-transform: none; font: 600 .95rem var(--text); font-style: normal; }
+}
+.util { background: #060f2b; }
+
+/* Accueil */
+.hero {
+  background:
+    linear-gradient(115deg, transparent 0 58%, var(--pink) 58% 61%, transparent 61% 63%, rgba(255,2,115,.35) 63% 64%, transparent 64%),
+    var(--navy-deep);
+}
+.hero::before { display: none; }
+.hero h1 { font-style: italic; text-transform: uppercase; font-size: clamp(3.2rem, 15vw, 7.4rem); line-height: .9; }
+.hero-logo { border-radius: 0; clip-path: var(--slant); padding: 10px 22px; }
+.next { background: #fff; color: var(--ink); border: 0; border-left: 8px solid var(--pink); border-radius: 0; backdrop-filter: none; }
+.next-comp { color: var(--accent); }
+.next-vs { color: var(--navy-deep); text-transform: uppercase; font-style: italic; }
+.next-vs span { color: var(--accent); }
+.next-when { color: var(--muted); }
+.countdown span { background: var(--navy-deep); border-radius: 0; clip-path: var(--slant); }
+
+.band-alt { background: #fff; }
+.match { border-radius: 0; border: 0; border-left: 6px solid var(--navy); box-shadow: var(--shadow); }
+.match-day { border-radius: 0; background: var(--pink); clip-path: var(--slant); }
+.match-day span { color: #fff; }
+.match h3 { text-transform: uppercase; font-style: italic; }
+.news-list li { border-bottom: 2px solid var(--line); }
+.news-list time b { color: var(--accent); font-style: italic; }
+.partner { border-radius: 0; border: 0; box-shadow: var(--shadow); }
+.num { border-radius: 0; clip-path: var(--slant); background: var(--pink); width: 52px; }
+.page-head { border-bottom: 6px solid var(--navy-deep); }
+
+/* ---------- Billetterie ---------- */
+.shop {
+  background:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.035) 0 2px, transparent 2px 22px),
+    var(--navy-deep);
+}
+.shop h1 { font-size: clamp(3rem, 12vw, 5.4rem); line-height: .9; }
+
+/* Étapes en flèches, sur toute la largeur */
+.stepper { flex-wrap: nowrap; gap: 4px; }
+.stepper li {
+  flex: 1 1 0; justify-content: center; border-radius: 0; padding: 12px 18px 12px 24px; min-width: 0;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%);
+  background: rgba(255,255,255,.1); text-transform: uppercase; font: 800 .95rem/1.1 var(--display); letter-spacing: .04em;
+}
+.stepper li:first-child { clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%); }
+.stepper li b { border-radius: 0; background: transparent; width: auto; height: auto; font-size: 1.3rem; }
+.stepper li.is-active { background: var(--pink); color: #fff; }
+.stepper li.is-active b { background: transparent; }
+.stepper li.is-done { background: #fff; color: var(--navy-deep); }
+.stepper li.is-done b { background: transparent; color: var(--green); }
+@media (max-width: 520px) { .stepper li { font-size: .78rem; padding: 10px 10px 10px 18px; } }
+
+.shop-main, .cart { border-radius: 0; }
+.shop-main { border-top: 6px solid var(--pink); }
+
+/* Matchs : onglets carrés */
+.chips { gap: 0; border-bottom: 2px solid var(--navy-deep); padding-bottom: 0; margin-bottom: 14px; }
+.chip { border-radius: 0; border: 0; min-height: 52px; padding: 10px 16px; background: var(--bg-2); font: 700 .9rem var(--text); }
+.chip b { font: 800 1.1rem var(--display); font-style: italic; text-transform: uppercase; }
+.chip.is-on { background: var(--navy-deep); }
+
+/* Plan : fond nuit, sans arrondi */
+.plan-viewport {
+  border-radius: 0; border: 0; height: 520px;
+  background: radial-gradient(110% 90% at 50% 10%, #22377a 0%, #10225a 55%, #091537 100%);
+  box-shadow: inset 0 0 0 2px var(--navy-deep);
+}
+.plan-tip { border-radius: 0; border-left: 4px solid var(--pink); }
+.plan-hint { font-weight: 600; color: var(--ink); }
+.zoom button, .block-pick select { border-radius: 0; border-width: 2px; }
+.zoom button { clip-path: var(--slant); border: 0; background: var(--bg-2); min-width: 52px; }
+.zoom button:hover { background: var(--navy); color: #fff; }
+
+/* Tarifs : tuiles avec barre de couleur */
+.legend-btn, .legend-find { border-radius: 0; border: 0; }
+.legend-btn { background: var(--bg-2); border-left: 8px solid var(--navy); }
+.legend-btn .swatch { border-radius: 0; transform: skewX(-15deg); }
+.legend-find { background: var(--navy-deep); color: #fff; clip-path: var(--slant); padding: 0 20px; text-transform: uppercase; font: 800 .95rem var(--display); font-style: italic; }
+.legend-text b { text-transform: uppercase; font-family: var(--display); font-size: 1.15rem; font-style: italic; }
+
+/* Panier : billet détachable */
+.cart {
+  position: relative; border-top: 10px solid var(--pink);
+  -webkit-mask: radial-gradient(circle 12px at 0 92px, transparent 98%, #000 100%) left / 51% 100% no-repeat,
+                radial-gradient(circle 12px at 100% 92px, transparent 98%, #000 100%) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 12px at 0 92px, transparent 98%, #000 100%) left / 51% 100% no-repeat,
+                radial-gradient(circle 12px at 100% 92px, transparent 98%, #000 100%) right / 51% 100% no-repeat;
+}
+.cart-head { padding-bottom: 14px; border-bottom: 2px dashed var(--line); }
+.cart-head h2 { text-transform: uppercase; font-style: italic; font-size: 1.8rem; margin: 0; color: var(--navy-deep); }
+.cart-head h2::after { display: none; }
+.pill-count { border-radius: 0; background: var(--navy-deep); color: #fff; clip-path: var(--slant); padding: 6px 14px; }
+.cart-total { border-top: 2px dashed var(--ink); }
+.cart-total strong { font-style: italic; color: var(--accent); }
+.remove { border-radius: 0; }
+
+input, select, textarea { border-radius: 0; border-width: 2px; }
+.pmr-block, .recap, .notice, .done, .contact-form { border-radius: 0; }
+
+/* Barre téléphone */
+.mobile-bar { background: var(--navy-deep); border-top: 4px solid var(--pink); }
+.mobile-bar span { color: #aebbdc; }
+.mobile-bar strong { color: #fff; font-style: italic; }
+.mobile-bar .btn-accent:disabled { background: #2a3a6e; opacity: 1; color: #8c99c0; }
+
+/* Pied de page */
+.foot { border-top: 6px solid var(--pink); }
+.foot-logo { border-radius: 0; clip-path: var(--slant); padding: 4px 16px; }
+.foot-col h3 { text-transform: uppercase; font-style: italic; }
+.dialog { border-radius: 0; border-top: 8px solid var(--pink); }
+.toast { border-radius: 0; border-left: 6px solid var(--pink); }
+.version-switch, .version-switch span { border-radius: 0; clip-path: var(--slant); }
+.version-switch { padding-left: 20px; }

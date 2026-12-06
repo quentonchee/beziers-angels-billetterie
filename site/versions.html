@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1840">
+  <title>Maquettes · Béziers Angels</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap">
+  <style>
+    :root {
+      --ink: #101524; --muted: #5b6378; --line: #e2e5ee; --navy: #14296b; --navy-deep: #0b1840;
+      --pink: #ff0273; --accent: #d4005b; --gold: #ffc53d;
+      --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+      --text: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.55 var(--text); color: var(--ink); background: #f4f5f9; -webkit-font-smoothing: antialiased; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .wrap { width: min(1240px, 100% - 32px); margin: 0 auto; }
+
+    header { background: var(--navy-deep); color: #fff; padding: 28px 0 34px; }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+    .brand img { height: 48px; background: #fff; border-radius: 12px; padding: 4px 10px; }
+    .brand span { font: 700 .8rem/1 var(--text); letter-spacing: .12em; text-transform: uppercase; color: #ffd0e2; }
+    h1 { font: 800 clamp(2.6rem, 9vw, 4.6rem)/.95 var(--display); letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance; }
+    h1 em { font-style: normal; color: #ff5c9d; }
+    .lead { max-width: 60ch; margin: 0; color: #dfe6f7; }
+
+    main { padding: 28px 0 60px; }
+    .grid { display: grid; gap: 22px; }
+    @media (min-width: 900px) { .grid { grid-template-columns: 1fr 1fr; gap: 26px; } }
+
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+            box-shadow: 0 1px 2px rgba(11,24,64,.05), 0 18px 40px -28px rgba(11,24,64,.45); }
+    .card.is-current { border-color: var(--pink); box-shadow: 0 0 0 2px var(--pink), 0 18px 40px -28px rgba(11,24,64,.45); }
+    .preview { position: relative; aspect-ratio: 1280 / 820; overflow: hidden; background: #dfe4ef; border-bottom: 1px solid var(--line); }
+    .preview iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 820px; border: 0; transform-origin: 0 0; pointer-events: none; }
+    .preview .shade { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 600; font-size: .9rem; }
+    .tabs { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: flex; gap: 4px; background: rgba(11,24,64,.82); padding: 4px; border-radius: 0; }
+    .tabs button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 0; background: transparent; color: #fff; font: 700 .78rem var(--text); cursor: pointer; }
+    .tabs button[aria-pressed="true"] { background: #fff; color: var(--navy-deep); }
+
+    .body { padding: 20px 20px 22px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+    .tag { display: inline-flex; align-self: flex-start; gap: 8px; align-items: center; font: 800 .78rem/1 var(--text); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+    .tag i { font-style: normal; background: var(--navy-deep); color: #fff; padding: 4px 8px; border-radius: 6px; letter-spacing: .04em; }
+    h2 { font: 800 2rem/1 var(--display); letter-spacing: -.01em; margin: 0; color: var(--navy-deep); }
+    .card p { margin: 0; color: var(--muted); }
+    ul { margin: 0; padding: 0 0 0 1.1rem; color: var(--ink); font-size: .95rem; }
+    li { margin: 2px 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 0;
+           font: 700 .95rem/1 var(--text); text-decoration: none; border: 2px solid transparent; flex: 1 1 auto; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #b00049; }
+    .btn-ghost { border-color: var(--navy); color: var(--navy); }
+    .btn-ghost:hover { background: var(--navy); color: #fff; }
+    .current-note { display: none; font: 700 .8rem var(--text); color: var(--pink); }
+    .is-current .current-note { display: inline; }
+    footer { color: var(--muted); font-size: .9rem; padding-bottom: 40px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand"><img src="assets/logo.png" alt="Béziers Angels"><span>Maquettes</span></div>
+      <h1>Choisissez une <em>version</em> du site</h1>
+      <p class="lead">Mêmes couleurs, mêmes pages, même plan 3D : seules la forme des blocs et l'interface changent. Ouvrez chaque version, surtout la billetterie, puis revenez ici avec la pastille « Changer » en bas de l'écran.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap grid" id="grid"></div>
+  </main>
+  <footer><div class="wrap">Maquette de démonstration : aucun paiement, aucune donnée envoyée.</div></footer>
+
+  <script>
+    const BUILD = 14;   // change à chaque mise à jour, pour que le navigateur recharge les pages
+    const VERSIONS = [
+      { v: 1, name: "Tribune", pitch: "Angulaire et sportive, comme un écran de match.",
+        points: ["Coins vifs, boutons en biais, titres en capitales italiques", "Étapes de commande en flèches, plan sur fond nuit", "Panier en billet détachable, bandes roses en diagonale"] },
+      { v: 2, name: "Billet", pitch: "Claire et épurée, l'information d'abord.",
+        points: ["Fond clair, traits fins plutôt que cartes, angles doux", "Onglets soulignés, choix du match en contrôle segmenté", "Prochain match et panier en ticket à encoches"] },
+      { v: 3, name: "Arène", pitch: "Immersive, façon application.",
+        points: ["Fond nuit, panneaux en verre, halo rose", "Grand plan avec les commandes posées dessus", "Barre de panier flottante, en-tête en pilule"] },
+      { v: 0, name: "Actuelle", pitch: "La version actuelle, pour comparer.",
+        points: ["Cartes blanches arrondies sur fond bleu nuit", "Boutons pilules, étapes en pastilles"] }
+    ];
+    const chosen = localStorage.getItem("ba-version") || "0";
+    const grid = document.getElementById("grid");
+    grid.innerHTML = VERSIONS.map((x) => `
+      <article class="card ${String(x.v) === chosen ? "is-current" : ""}" data-v="${x.v}">
+        <div class="preview">
+          <div class="shade">Chargement de l'aperçu…</div>
+          <div class="tabs" role="group" aria-label="Aperçu de la version ${x.name}">
+            <button type="button" aria-pressed="true" data-page="billetterie">Billetterie</button>
+            <button type="button" aria-pressed="false" data-page="accueil">Accueil</button>
+          </div>
+          <iframe title="Aperçu de la version ${x.name}" loading="lazy" tabindex="-1" aria-hidden="true"
+                  src="index.html?version=${x.v}&preview=1&b=${BUILD}#billetterie"></iframe>
+        </div>
+        <div class="body">
+          <span class="tag">${x.v ? `<i>Version ${x.v}</i>` : `<i>Référence</i>`} ${x.name} <span class="current-note">· version choisie</span></span>
+          <h2>${x.v ? `Version ${x.v} · ${x.name}` : "Version actuelle"}</h2>
+          <p>${x.pitch}</p>
+          <ul>${x.points.map((p) => `<li>${p}</li>`).join("")}</ul>
+          <div class="actions">
+            <a class="btn btn-accent" href="index.html?version=${x.v}&b=${BUILD}#billetterie">Voir la billetterie</a>
+            <a class="btn btn-ghost" href="index.html?version=${x.v}&b=${BUILD}#accueil">Voir l'accueil</a>
+          </div>
+        </div>
+      </article>`).join("");
+
+    // Les aperçus sont de vraies pages en 1280 px de large, réduites à la taille de la carte.
+    const fit = (box) => { const f = box.querySelector("iframe"); f.style.transform = `scale(${box.clientWidth / 1280})`; };
+    const ro = new ResizeObserver((es) => es.forEach((e) => fit(e.target)));
+    document.querySelectorAll(".preview").forEach((box) => {
+      ro.observe(box); fit(box);
+      const f = box.querySelector("iframe");
+      f.addEventListener("load", () => box.querySelector(".shade").remove(), { once: true });
+      box.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+        box.querySelectorAll(".tabs button").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+        const v = box.closest(".card").dataset.v;
+        f.src = `index.html?version=${v}&preview=1&b=${BUILD}#${b.dataset.page}`;
+      }));
+    });
+  </script>
+</body>
+</html>

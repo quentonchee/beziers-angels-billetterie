@@ -1,0 +1,12 @@
+# Photos personnelles et références (non publiées)
+*.heic
+*.HEIC
+/0AF6078B-*.jpg
+/photos-reference/
+# Copie du site officiel téléchargée pour analyse
+/site-officiel-telecharge/
+# Sauvegardes Blender, réglages locaux
+*.blend1
+.claude/
+.DS_Store
+__pycache__/

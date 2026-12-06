@@ -1,0 +1,186 @@
+/* ==========================================================================
+   Version 3 · « Arène » — immersive, façon application.
+   Mêmes couleurs que la base, utilisées en mode nuit : fond bleu nuit, panneaux en verre,
+   pilules très arrondies. Billetterie : grand plan, commandes posées dessus, barre de panier flottante.
+   ========================================================================== */
+
+:root {
+  --ink: #eef2fb;
+  --muted: #9eabcb;
+  --bg: #0b1840;
+  --bg-2: #0f2056;
+  --line: rgba(255, 255, 255, .12);
+  --glass: rgba(255, 255, 255, .07);
+  --glass-2: rgba(255, 255, 255, .12);
+  --r-lg: 24px;
+  --r-md: 16px;
+  --shadow: 0 24px 60px -30px rgba(0, 0, 0, .7);
+  color-scheme: dark;
+}
+body {
+  background:
+    radial-gradient(70% 50% at 85% 0%, rgba(255, 2, 115, .18), transparent 70%),
+    radial-gradient(60% 45% at 0% 30%, rgba(29, 63, 143, .55), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+a { color: #ff7aaf; }
+h2, h3, .page-head h1, .sub-h { color: #fff; }
+.glass, .match, .partner, .contact-form, .infos-note { background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(14px); }
+
+/* Boutons pilules lumineux */
+.btn { border-radius: 999px; }
+.btn-accent { background: linear-gradient(135deg, #ff2b8a, var(--accent)); box-shadow: 0 10px 30px -10px rgba(255, 2, 115, .7); }
+.btn-accent:hover:not(:disabled) { background: linear-gradient(135deg, #ff4f9e, var(--accent-2)); }
+.btn-ghost { color: #fff; border-color: rgba(255,255,255,.35); }
+.btn-ghost:hover { background: #fff; color: var(--navy-deep); }
+
+/* En-tête : pilule flottante en verre */
+.top { position: sticky; top: 10px; margin: 10px 10px 0; border-radius: 999px; background: rgba(11, 24, 64, .72); border: 1px solid var(--line); backdrop-filter: blur(16px) saturate(1.4); }
+.util { display: none !important; }
+.top-in { height: 60px; width: auto; padding: 0 10px 0 16px; }
+.logo img { height: 40px; background: #fff; border-radius: 999px; padding: 3px 10px; }
+.menu-btn span { background: #fff; }
+.nav.is-open { top: 70px; border-radius: 24px; background: rgba(11, 24, 64, .96); border: 1px solid var(--line); }
+.nav.is-open a, .nav.is-open .dd-btn { color: #fff; border-color: var(--line); }
+.nav.is-open .dd { border-color: var(--line); }
+@media (min-width: 900px) {
+  .top { margin: 12px auto 0; width: min(1180px, calc(100% - 24px)); }
+  .nav a, .dd-btn { color: #dbe3f6; }
+  .nav a:hover, .dd-btn:hover, .nav a.is-current { color: #ff7aaf; }
+  .dd-menu { background: rgba(11, 24, 64, .96); border-color: var(--line); border-radius: 16px; backdrop-filter: blur(16px); }
+  .dd-menu a { color: #dbe3f6; }
+  .dd-menu a:hover { background: var(--glass-2); color: #fff; }
+}
+
+/* Accueil : plein écran, halo rose */
+.hero { min-height: 82vh; align-content: end; background: transparent; margin-top: -70px; padding-top: 130px; }
+.hero::before { border-color: rgba(255, 2, 115, .22); border-width: 2px; width: 640px; height: 640px; }
+.hero-logo { border-radius: 28px; }
+.next { background: var(--glass); border-radius: 28px; }
+.countdown span { background: rgba(255,255,255,.06); border-radius: 16px; }
+.band-alt { background: rgba(255,255,255,.03); }
+.match { border-radius: 22px; }
+.match-day { background: linear-gradient(160deg, #2a4fb0, var(--navy)); border-radius: 16px; }
+.match h3 span, .match-meta { color: var(--muted); }
+.match-comp { color: #ff7aaf; }
+.pill { background: var(--glass-2); color: #dbe3f6; }
+.news-list li { border-color: var(--line); }
+.news-list a { color: #fff; }
+.news-list time b { color: #ff7aaf; }
+.partner { background: #fff; border-radius: 18px; }
+.num { border-radius: 14px; background: linear-gradient(160deg, #ff2b8a, var(--accent)); }
+.roster li, .club-links a, .steps-list li { border-color: var(--line); }
+.page-head { border-color: var(--line); }
+.prose p { color: #d6ddef; }
+
+/* ---------- Billetterie ---------- */
+.shop { background: transparent; padding: 28px 0 40px; }
+.shop .wrap { width: min(1400px, 100% - 20px); }
+.shop-head { grid-template-columns: 1fr; margin-bottom: 14px; }
+.shop h1 { font-size: clamp(2.4rem, 9vw, 3.6rem); }
+.stepper li { background: var(--glass); border: 1px solid var(--line); }
+.stepper li.is-active { background: #fff; color: var(--navy-deep); }
+.shop-main, .cart { background: transparent; color: var(--ink); }
+.shop-main { padding: 0; }
+.shop-main h3, .cart-head h2, .cart-head h3 { color: #fff; }
+@media (min-width: 1000px) {
+  .shop-main { padding: 0; }
+  .shop-grid { grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; }
+}
+
+/* Choix du match : pilules en verre */
+.chip { background: var(--glass); border-color: var(--line); color: #dbe3f6; }
+.chip b { color: #fff; }
+.chip.is-on { background: #fff; color: var(--navy-deep); border-color: #fff; }
+.chip.is-on b { color: var(--accent); }
+
+/* Le plan prend la place ; consignes, blocs et zoom flottent dessus */
+.step[data-panel="1"] { display: grid; grid-template-areas: "chips" "plan" "legend"; position: relative; }
+.step[data-panel="1"] > .chips { grid-area: chips; }
+.step[data-panel="1"] > .legend { grid-area: legend; }
+.plan-viewport {
+  grid-area: plan; height: min(76vh, 720px); min-height: 460px; border-radius: 28px; border: 1px solid var(--line);
+  background: radial-gradient(100% 80% at 50% 0%, #20387e 0%, #102259 55%, #081332 100%);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.plan-head {
+  grid-area: plan; align-self: stretch; position: relative; z-index: 4; margin: 0; padding: 12px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none;
+}
+.plan-head > * { pointer-events: auto; }
+.plan-hint {
+  margin: 0; padding: 8px 14px; border-radius: 999px; background: rgba(8, 19, 50, .72); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); color: #fff; font-weight: 600; font-size: .85rem; max-width: 100%;
+}
+.block-bar { width: min(100%, 420px); }
+.block-pick select, .block-bar .btn {
+  min-height: 44px; border-radius: 999px; background: rgba(8, 19, 50, .72); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); color: #fff;
+}
+.block-pick select option { color: #101524; }
+.block-bar .btn:hover { background: #fff; color: var(--navy-deep); }
+.plan-views { margin: 0; }
+.plan-views .btn { background: rgba(8, 19, 50, .72); backdrop-filter: blur(12px); border-color: var(--line); }
+.plan-views .btn:hover { background: #fff; color: var(--navy-deep); }
+/* Zoom : colonne en verre, en bas à droite */
+.zoom {
+  position: absolute; right: 12px; bottom: 12px; flex-direction: column; flex-wrap: nowrap; gap: 4px; padding: 6px;
+  border-radius: 999px; background: rgba(8, 19, 50, .72); backdrop-filter: blur(12px); border: 1px solid var(--line);
+}
+.zoom button { border-radius: 50%; background: transparent; border: 0; color: #fff; width: 44px; }
+.zoom button:hover { background: var(--glass-2); }
+.zoom span { color: #fff; min-width: 0; font-size: .72rem; }
+.zoom button.zoom-reset { border-radius: 999px; padding: 0; font-size: 0; }
+.zoom button.zoom-reset::before { content: "⟲"; font-size: 1.15rem; }
+.plan-tip { background: rgba(255,255,255,.95); color: #101524; border-radius: 999px; padding: 8px 14px; }
+
+/* Tarifs : cartes en verre défilantes */
+.legend { display: flex; gap: 10px; overflow-x: auto; padding: 14px 2px 4px; scrollbar-width: none; }
+.legend li { flex: 0 0 min(290px, 82%); grid-template-columns: 1fr; padding: 12px; border-radius: 22px; background: var(--glass); border: 1px solid var(--line); }
+.legend-btn { background: transparent; border: 0; color: #fff; padding: 4px; min-height: 0; }
+.legend-text small { color: var(--muted); }
+.legend-price { color: #fff; font-size: 1.2rem; }
+.legend-find { border-radius: 999px; border-color: rgba(255,255,255,.35); color: #fff; min-height: 44px; }
+.legend-find:hover { background: #fff; color: var(--navy-deep); }
+.swatch { border-radius: 50%; box-shadow: 0 0 12px currentColor; }
+
+/* Panier en verre */
+.cart { border-radius: 28px; padding: 20px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(16px); }
+.pill-count { background: var(--glass-2); color: #fff; }
+.seat-list li { border-color: var(--line); }
+.remove { background: transparent; border-color: var(--line); color: var(--muted); border-radius: 50%; }
+.cart-total { border-top: 1px solid var(--line); }
+.cart-total strong { color: #fff; }
+
+/* Formulaires sombres */
+input, select, textarea { background: rgba(255,255,255,.06); color: #fff; border: 1px solid rgba(255,255,255,.2); border-radius: 14px; }
+select option { color: #101524; }
+input::placeholder, textarea::placeholder { color: #8a97ba; }
+.recap { background: var(--glass); border-radius: 20px; }
+.pmr-block { background: rgba(15, 138, 95, .12); border-color: rgba(15, 138, 95, .5); border-radius: 20px; }
+.pmr-block h3, .pmr-block h4 { color: #6fe0b4; }
+.notice { background: rgba(255, 197, 61, .1); border-color: rgba(255, 197, 61, .45); color: #ffe3a3; border-radius: 20px; }
+.done { background: rgba(15, 138, 95, .15); border-color: rgba(15, 138, 95, .5); border-radius: 20px; }
+.done h3, .done h4 { color: #6fe0b4; }
+.dialog { background: #0f2056; color: var(--ink); border: 1px solid var(--line); border-radius: 28px; }
+.dialog-head h3 { color: #fff; }
+.dialog-x { background: var(--glass-2); color: #fff; }
+
+/* Barre de panier flottante (téléphone) */
+.mobile-bar {
+  left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); border-radius: 999px; padding: 8px 8px 8px 20px;
+  background: rgba(11, 24, 64, .88); backdrop-filter: blur(16px); border: 1px solid var(--line);
+  box-shadow: 0 20px 50px -20px rgba(0,0,0,.8);
+}
+.mobile-bar strong { color: #fff; }
+.mobile-bar .btn { min-height: 48px; }
+.mobile-bar .btn-accent:disabled { opacity: .4; }
+
+/* Pied de page */
+.foot { background: rgba(0, 0, 0, .25); border-top: 1px solid var(--line); }
+.foot-logo { border-radius: 999px; padding: 4px 14px; }
+.newsletter input { background: rgba(255,255,255,.06); }
+.toast { background: #fff; color: #101524; border-radius: 999px; }
+.version-switch { background: rgba(255,255,255,.95); color: #101524; }
+.zoom button[data-zoom="0.2"] { order: -1; }   /* « + » en haut de la colonne */

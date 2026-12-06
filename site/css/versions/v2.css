@@ -1,0 +1,147 @@
+/* ==========================================================================
+   Version 2 · « Billet » — claire et épurée.
+   Mêmes couleurs que la base. Fond clair, traits fins plutôt que cartes, angles doux (6 px),
+   onglets soulignés ; le prochain match et le panier prennent la forme d'un ticket détachable.
+   ========================================================================== */
+
+:root {
+  --r-lg: 6px;
+  --r-md: 6px;
+  --bg-2: #f5f6fa;
+  --line: #e3e6ee;
+  --shadow: 0 1px 0 rgba(11, 24, 64, .04), 0 10px 30px -18px rgba(11, 24, 64, .3);
+  /* Ticket : deux encoches à mi-hauteur (gauche/droite) */
+  --notch: radial-gradient(circle 11px at 0 50%, transparent 97%, #000 100%) left / 51% 100% no-repeat,
+           radial-gradient(circle 11px at 100% 50%, transparent 97%, #000 100%) right / 51% 100% no-repeat;
+}
+h2 { font-size: clamp(1.9rem, 5vw, 2.6rem); color: var(--navy-deep); }
+
+/* Boutons rectangulaires, traits fins */
+.btn { border-radius: 6px; border-width: 1.5px; min-height: 46px; font-weight: 700; letter-spacing: .01em; }
+.btn-ghost { border-width: 1.5px; }
+.btn-glass { background: #fff; color: var(--navy); border-color: var(--line); backdrop-filter: none; }
+.btn-glass:hover { border-color: var(--navy); background: #fff; }
+.link-row a { text-decoration: none; border-bottom: 2px solid var(--pink); padding-bottom: 2px; color: var(--navy); }
+
+/* En-tête : blanc, liens soulignés */
+.top { background: #fff; }
+.util { background: var(--bg-2); border-bottom: 1px solid var(--line); }
+.util a { color: var(--muted); }
+.util a:hover, .util a.is-current { color: var(--navy); }
+@media (min-width: 900px) {
+  .nav a, .dd-btn { position: relative; }
+  .nav a:not(.nav-strong)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; background: var(--pink); transform: scaleX(0); transition: transform .2s ease; }
+  .nav a:not(.nav-strong):hover::after, .nav a.is-current::after { transform: scaleX(1); }
+  .nav a.nav-strong { border-radius: 6px; }
+  .dd-menu { border-radius: 6px; }
+}
+.top-cta { border-radius: 6px; }
+
+/* Accueil : clair, titre géant, prochain match en ticket */
+.hero { background: #fff; color: var(--ink); border-bottom: 1px solid var(--line); }
+.hero::before { border-color: rgba(255, 2, 115, .08); border-width: 2px; }
+.hero h1 { color: var(--navy-deep); }
+.hero h1 span { color: var(--accent); }
+.hero-lead { color: var(--muted); }
+.hero-logo { box-shadow: none; border: 1px solid var(--line); border-radius: 6px; }
+.next {
+  background: var(--navy-deep); color: #fff; border: 0; border-radius: 6px; backdrop-filter: none;
+  -webkit-mask: var(--notch); mask: var(--notch);
+}
+.next::after { content: ""; position: absolute; left: 18px; right: 18px; top: 50%; border-top: 2px dashed rgba(255,255,255,.25); }
+.next-when { margin-bottom: 26px; }
+.countdown { position: relative; z-index: 1; }
+.countdown span { border-radius: 4px; background: rgba(255,255,255,.08); }
+
+.band-alt { background: var(--bg-2); }
+.match { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 16px 0; }
+.match-list { gap: 0; border-top: 1px solid var(--line); }
+.match-day { background: transparent; color: var(--navy-deep); border: 1.5px solid var(--navy-deep); border-radius: 6px; }
+.match-day span { color: var(--accent); }
+.news-list li { padding: 16px 0; }
+.news-list time b { color: var(--accent); }
+.partner { border-radius: 6px; }
+.num { border-radius: 6px; background: transparent; color: var(--navy); border: 1.5px solid var(--navy); }
+.page-head { border-bottom: 1px solid var(--line); }
+.page-head h1 { color: var(--navy-deep); }
+
+/* ---------- Billetterie : page claire, plan large, panier en ticket ---------- */
+.shop { background: var(--bg-2); color: var(--ink); padding-top: 40px; }
+.shop h1 { color: var(--navy-deep); }
+.shop-head { border-bottom: 1px solid var(--line); margin-bottom: 26px; gap: 10px; }
+
+/* Étapes : onglets soulignés */
+.stepper { gap: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.stepper li {
+  background: transparent; color: var(--muted); border-radius: 0; padding: 12px 18px 14px 0; margin-right: 18px;
+  border-bottom: 3px solid transparent; white-space: nowrap;
+}
+.stepper li b { background: transparent; border: 1.5px solid currentColor; width: 24px; height: 24px; }
+.stepper li.is-active { background: transparent; color: var(--navy-deep); border-bottom-color: var(--pink); }
+.stepper li.is-active b { background: var(--pink); border-color: var(--pink); color: #fff; }
+.stepper li.is-done { color: var(--green); }
+.stepper li.is-done b { background: var(--green); border-color: var(--green); }
+
+.shop-main { background: transparent; padding: 0; border-radius: 0; }
+@media (min-width: 1000px) {
+  .shop-main { padding: 0; }
+  .shop-grid { grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; }
+}
+
+/* Matchs : contrôle segmenté */
+.chips { gap: 0; padding: 0; margin-bottom: 18px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.chip { border: 0; border-right: 1px solid var(--line); border-radius: 0; background: transparent; min-height: 52px; padding: 8px 18px; }
+.chip:last-child { border-right: 0; }
+.chip.is-on { background: var(--navy-deep); }
+
+.plan-head { gap: 12px; }
+.zoom button, .block-pick select { border-radius: 6px; border-width: 1px; }
+
+/* Plan : grand, blanc, trait fin */
+.plan-viewport {
+  height: 560px; border-radius: 6px; border: 1px solid var(--line); box-shadow: none;
+  background: linear-gradient(#fff, #f2f5fb);
+}
+@media (max-width: 640px) { .plan-viewport { height: 440px; } }
+.plan-tip { border-radius: 4px; border: 1px solid var(--line); box-shadow: none; }
+
+/* Tarifs : liste à traits, sans boîtes */
+.legend { gap: 0; border-top: 1px solid var(--line); margin-top: 18px; }
+.legend li { border-bottom: 1px solid var(--line); padding: 4px 0; }
+.legend-btn { border: 0; background: transparent; padding: 10px 0; border-radius: 0; }
+.legend-btn:hover .legend-text b { color: var(--accent); }
+.legend-btn .swatch { border-radius: 50%; }
+.legend-find { border-radius: 6px; border-width: 1px; min-height: 44px; }
+
+/* Panier : ticket blanc, encoches et pointillés */
+.cart {
+  background: #fff; border-radius: 6px; padding: 22px 22px 24px; box-shadow: var(--shadow);
+  -webkit-mask: radial-gradient(circle 11px at 0 74px, transparent 97%, #000 100%) left / 51% 100% no-repeat,
+                radial-gradient(circle 11px at 100% 74px, transparent 97%, #000 100%) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 11px at 0 74px, transparent 97%, #000 100%) left / 51% 100% no-repeat,
+                radial-gradient(circle 11px at 100% 74px, transparent 97%, #000 100%) right / 51% 100% no-repeat;
+}
+.cart-head { padding-bottom: 18px; margin-bottom: 8px; border-bottom: 2px dashed var(--line); }
+.shop .cart-head h2 { font-size: 1.5rem; margin: 0; color: var(--navy-deep); }
+.pill-count { border-radius: 4px; background: transparent; border: 1px solid var(--line); }
+.cart-total { border-top: 2px dashed var(--line); }
+.cart-total strong { color: var(--navy-deep); }
+.remove { border-radius: 6px; }
+
+input, select, textarea { border-radius: 6px; border-width: 1px; }
+.pmr-block, .recap, .notice, .done, .contact-form, .dialog, .toast { border-radius: 6px; }
+
+.mobile-bar { box-shadow: none; }
+.mobile-bar .btn { border-radius: 6px; }
+
+/* Pied de page clair */
+.foot { background: #fff; color: var(--muted); border-top: 1px solid var(--line); }
+.foot-brand, .foot-legal { border-color: var(--line); }
+.foot-tag { color: var(--ink); }
+.foot-logo { border: 1px solid var(--line); border-radius: 6px; }
+.foot-col h3 { color: var(--navy-deep); }
+.foot-col p.small { color: var(--muted); }
+.foot-col p.small a, .foot-list a, .foot-legal a { color: var(--navy); }
+.newsletter input { border-color: var(--line); }
+
+.version-switch, .version-switch span { border-radius: 6px; }
