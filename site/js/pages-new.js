@@ -341,7 +341,7 @@
             <time datetime="${m.date}"><b>${d.getDate()}</b> ${mois[d.getMonth()].slice(0, 3)}</time>
             <div><strong>Béziers Angels, contre ${esc(m.opponent)}</strong>
               <p class="muted small">${esc(m.competition)} · ${jours[d.getDay()]} · ${m.time.replace(":", "h")}</p></div>
-            <a class="btn btn-accent btn-small" href="#billetterie">Billets</a>
+            ${m.status === "soldout" ? `<span class="pill">Complet</span>` : `<a class="btn btn-accent btn-small" href="#billetterie/${m.id}">Billets</a>`}
           </li>`;
         }).join("")}
       </ul>

@@ -629,3 +629,78 @@ body.lb-open { overflow: hidden; }
 /* Photos produits */
 .product-visual { overflow: hidden; background: #fff; }
 .product-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Billetterie : match déjà choisi (depuis un lien « Réserver ») */
+#match-locked { display: none; }
+.match-locked #match-locked { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 14px; margin-bottom: 16px; }
+.match-locked #match-locked > div { display: grid; gap: 2px; }
+.match-locked #match-locked b { font-size: 1.05rem; }
+.match-locked #match-chips { display: none; }
+
+/* Espace club : gestion de la billetterie (maquette) */
+.admin-nav { display: flex; gap: 8px; overflow-x: auto; margin: 8px 0 18px; padding-bottom: 4px; }
+.admin-nav a { white-space: nowrap; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--navy); font-weight: 600; font-size: .9rem; text-decoration: none; }
+.admin-nav a[aria-current="page"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.admin-msg { background: #e3f6ee; color: #0a6a48; border-radius: var(--r-md); padding: 10px 14px; margin: 0 0 16px; font-weight: 600; }
+.admin-h { font-family: var(--display); font-size: 1.5rem; color: var(--navy); margin: 26px 0 10px; }
+.admin-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 8px; }
+@media (min-width: 720px) { .admin-kpis { grid-template-columns: repeat(4, 1fr); } }
+.admin-kpi { background: var(--bg-2); border-radius: var(--r-md); padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.admin-kpi span { color: var(--muted); font-size: .85rem; }
+.admin-kpi b { font-family: var(--display); font-size: 2.2rem; line-height: 1; color: var(--navy); margin: 4px 0; }
+.admin-kpi small { color: var(--muted); font-size: .8rem; }
+.admin-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 560px; }
+.admin-table th, .admin-table td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.admin-table th { background: var(--bg-2); font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.admin-table tr:last-child td { border-bottom: 0; }
+.admin-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.admin-btn { min-height: 36px; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--navy); background: #fff; color: var(--navy); font: 600 .82rem var(--text); cursor: pointer; }
+.admin-btn:hover { background: var(--navy); color: #fff; }
+.admin-btn.is-danger { border-color: #b00049; color: #b00049; }
+.admin-btn.is-danger:hover { background: #b00049; color: #fff; }
+.admin-pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: var(--bg-2); color: var(--muted); white-space: nowrap; }
+.admin-pill.is-ok { background: #e3f6ee; color: #0a6a48; }
+.admin-pill.is-wait { background: #fff4d1; color: #7a5300; }
+.admin-pill.is-bad { background: #fde4ee; color: #a10041; }
+.admin-bar { height: 8px; min-width: 90px; background: var(--bg-2); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+.admin-bar span { display: block; height: 100%; background: var(--accent); }
+.admin-filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+.admin-chip { min-height: 40px; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--navy); font: 600 .88rem var(--text); cursor: pointer; }
+.admin-chip.is-on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.admin-cards { display: grid; gap: 12px; }
+@media (min-width: 720px) { .admin-cards { grid-template-columns: repeat(2, 1fr); } }
+.admin-card { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; box-shadow: var(--shadow); }
+.admin-card h3 { font-family: var(--display); color: var(--navy); font-size: 1.35rem; margin: 0 0 4px; }
+.admin-price { font-family: var(--display); font-size: 1.9rem; font-weight: 700; color: var(--navy); margin: 0 0 6px; }
+.admin-form { display: grid; gap: 10px; background: var(--bg-2); border-radius: var(--r-md); padding: 14px; }
+@media (min-width: 720px) { .admin-form { grid-template-columns: repeat(3, 1fr) auto; align-items: end; } }
+.admin-form label { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); }
+.admin-form input, .admin-form select { min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; color: var(--ink); background: #fff; }
+
+/* Espace club : boutique et stocks */
+.admin-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; background: #fff; border: 1px solid var(--line); flex: none; }
+.admin-namecell { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.admin-prod-head { display: flex; gap: 14px; align-items: center; }
+.admin-prod-head .admin-thumb { width: 84px; height: 84px; }
+.admin-back { display: inline-block; margin: 8px 0 0; color: var(--navy); font-weight: 600; }
+a.admin-btn { text-decoration: none; display: inline-flex; align-items: center; }
+.admin-qty { display: inline-flex; align-items: center; gap: 6px; }
+.admin-step { min-width: 36px; padding: 4px 0; justify-content: center; font-size: 1rem; }
+.admin-qty-n { min-width: 2.2em; text-align: center; font-weight: 700; }
+.admin-qty-n.is-rupture { color: #a10041; }
+.admin-qty-n.is-faible { color: #7a5300; }
+.admin-table th[scope="row"] { text-transform: none; letter-spacing: 0; color: var(--ink); background: #fff; font-size: .92rem; }
+.admin-table th[scope="row"] .admin-btn { margin-top: 6px; min-height: 32px; font-size: .75rem; }
+.admin-form textarea { min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; color: var(--ink); background: #fff; resize: vertical; }
+.admin-wide { grid-column: 1 / -1; }
+
+/* Espace club : plan des sièges réservés */
+.admin-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .9rem; margin: 6px 0 10px; }
+.admin-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.admin-sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; background: #c9d2e6; border: 1px solid #8c96ab; }
+.admin-sw.is-sold { background: #e0354f; border-color: #e0354f; }
+.admin-plan { position: relative; width: 100%; height: 460px; border-radius: var(--r-lg); overflow: hidden; background: #0b1840; }
+.admin-plan-tip { min-height: 1.4em; margin: 8px 0 0; }
+.admin-plan-off { color: #fff; padding: 20px; }
+.admin-sw.is-blocked { background: #6b3fa0; border-color: #6b3fa0; }

@@ -58,7 +58,7 @@
           <p class="match-meta">${matchLabel(m)} · ${CLUB.venue}</p>
           ${m.note ? `<p class="match-note">${esc(m.note)}</p>` : ""}
         </div>
-        ${sold ? `<span class="pill">Complet</span>` : `<a class="btn btn-small btn-accent" href="#billetterie" data-match="${m.id}">Réserver</a>`}
+        ${sold ? `<span class="pill">Complet</span>` : `<a class="btn btn-small btn-accent" href="#billetterie/${m.id}" data-match="${m.id}">Réserver</a>`}
       </li>`;
     }).join("")}</ul>`;
   }
@@ -102,6 +102,7 @@
             <div class="hero-actions">
               <a href="#billetterie" class="btn btn-accent">Acheter mes places</a>
               <a href="#equipe-calendrier" class="btn btn-glass">Calendrier</a>
+              <a href="#admin" class="btn btn-glass">Espace admin</a>
             </div>
           </div>
           <aside class="next" aria-label="Prochain match">
@@ -234,6 +235,7 @@
           <div class="shop-grid">
             <div class="shop-main">
               <div class="step" data-panel="1">
+                <div class="match-locked" id="match-locked"></div>
                 <div class="chips" id="match-chips" role="group" aria-label="Choisir le match"></div>
                 <div class="plan-head">
                   <p class="plan-hint" id="plan-hint" aria-live="polite">Touchez un bloc pour zoomer dessus, puis choisissez vos sièges.</p>
@@ -346,7 +348,11 @@
     app.innerHTML = html;
     if (window.NEWPAGES) NEWPAGES.afterRender(name);
     document.body.classList.toggle("is-shop", name === "billetterie");
+    const lockedMatch = name === "billetterie" && arg && MATCHES.some((m) => m.id === arg) ? arg : "";
+    if (lockedMatch) { state.matchId = lockedMatch; state.step = 1; }
+    document.body.classList.toggle("match-locked", !!lockedMatch);
     if (name === "billetterie") initShop();
+    if (lockedMatch) document.querySelector(".plan-head")?.scrollIntoView({ block: "start" });
     if (name === "accueil") startCountdown();
     if (name === "compte") renderAccountPage();
     if (name === "contact") bindContact();
@@ -422,7 +428,7 @@
         if (!id) { tip.hidden = true; return; }
         const s = seatInfo(id);
         tip.hidden = false;
-        tip.textContent = `${s.label} · rang ${s.row}, siège ${s.num} · ${fmt(s.price)}`;
+        tip.textContent = `${s.label} · rang ${s.row}, siège ${s.num} · ${fmt(s.price)}${blockedIds().has(id) ? " · réservée à un abonné" : ""}`;
       }
     });
     refreshSeats();
@@ -471,10 +477,17 @@
 
   const pmrCount = () => [...state.seats.values()].filter((s) => s.pmr).length;
 
+  /* Places bloquées à l'année pour un abonné (gérées dans l'espace club, stockées par la maquette) */
+  function blockedIds() {
+    try { return new Set(JSON.parse(localStorage.getItem("ba_blocked") || "[]").flatMap((b) => b.seats || [])); }
+    catch (e) { return new Set(); }
+  }
+
   function toggleSeat(el, force) {
     const id = typeof el === "string" ? el : el.dataset.seat;
     const selecting = force !== undefined ? force : !state.seats.has(id);
     if (selecting) {
+      if (blockedIds().has(id)) return toast("Cette place est réservée à un abonné pour la saison.");
       const seat = seatInfo(id);
       if (state.seats.size >= MAX_SEATS) return toast(`Maximum ${MAX_SEATS} places par commande.`);
       if (seat.pmr && pmrCount() >= MAX_PMR) return toast(`Maximum ${MAX_PMR} places PMR par commande.`);
@@ -487,11 +500,14 @@
   }
 
   function refreshSeats() {
-    if (plan) plan.setSelected([...state.seats.keys()]);
+    if (!plan) return;
+    plan.setSelected([...state.seats.keys()]);
+    plan.setTints(new Map([...blockedIds()].map((id) => [id, "blocked"])));
   }
 
   /* Cherche n places voisines libres, en partant des rangées centrales de chaque bloc. */
   function findBest(zoneKey, n) {
+    const blocked = blockedIds();
     for (const b of SEAT_BLOCKS.filter((x) => x.zone === zoneKey)) {
       const inBlock = SEAT_LIST.filter((s) => s.block === b.id);
       const rowNums = [...new Set(inBlock.map((s) => s.row))].sort((a, c) => a - c);
@@ -502,7 +518,7 @@
         for (let i = 0; i + n <= row.length; i++) {
           const group = row.slice(i, i + n);
           if (group[n - 1].num - group[0].num !== n - 1) continue;   // trou dans la rangée (allée, place absente)
-          if (group.some((s) => state.seats.has(s.id))) continue;
+          if (group.some((s) => state.seats.has(s.id) || blocked.has(s.id))) continue;
           if (state.seats.size + n > MAX_SEATS) return toast(`Maximum ${MAX_SEATS} places par commande.`);
           group.forEach((s) => state.seats.set(s.id, seatInfo(s.id)));
           refreshSeats(); renderSummary(); focusBlock(b.id);
@@ -531,6 +547,7 @@
         <b>${dayLabel(m.date).d} ${dayLabel(m.date).m}</b> vs ${esc(m.opponent)}${m.status === "soldout" ? " · complet" : ""}
       </button>`).join("");
     const m = MATCHES.find((x) => x.id === state.matchId);
+    $("#match-locked").innerHTML = `<div><span class="muted small">Match choisi</span><b>Béziers Angels vs ${esc(m.opponent)}</b><span class="muted small">${matchLabel(m)} · ${CLUB.venue}</span></div><a class="btn btn-ghost btn-small" href="#billetterie">Changer de match</a>`;
     $("#cart-match").textContent = `Béziers Angels vs ${m.opponent} · ${matchLabel(m)}`;
   }
 
