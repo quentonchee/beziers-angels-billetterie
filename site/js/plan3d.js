@@ -16,6 +16,9 @@ const EYE_OFFSET = new THREE.Vector3(0, 0.75, 0);   // hauteur des yeux au-dessu
 const PICK_RADIUS = 1.0;                             // m, distance max entre le clic et le centre d'un siège
 const SEAT_GREEN = new THREE.Color(0x16c060);   // siège choisi
 const SEAT_HOVER = new THREE.Color(0xd9f7e6);   // siège survolé
+const SEAT_SOLD = new THREE.Color(0xe0354f);    // siège réservé
+const SEAT_BLOCKED = new THREE.Color(0x6b3fa0); // siège bloqué à l'année (abonnement)
+const TINTS = { sold: SEAT_SOLD, blocked: SEAT_BLOCKED };
 const HOVER_GLOW = new THREE.Color(0x3a4f8a);
 const NO_GLOW = new THREE.Color(0x000000);
 const REDUCED = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -120,6 +123,7 @@ function mount(container, { onPick, onHover, onFocus } = {}) {
   let focusFit = 0;              // distance qui cadre le bloc entier
   let hoverBlock = null;
   const selected = new Set();
+  const tints = new Map();       // id -> 'sold' | 'blocked' : couleur forcée, siège non sélectionnable
   // Sièges choisis : le fauteuil lui-même passe au vert (couleur des sommets du bloc), avec un fondu.
   const painted = new Map();     // id -> { t, want } intensité du vert (0 = couleur d'origine, 1 = vert)
   let hoverId = null, hoverT = 0, hoverWanted = 0;
@@ -239,9 +243,24 @@ function mount(container, { onPick, onHover, onFocus } = {}) {
     const p = painted.get(id);
     const sel = p ? p.t : 0;
     const hov = id === hoverId ? hoverT : 0;
-    tmpColor.copy(s.base).lerp(SEAT_HOVER, hov * (1 - sel)).lerp(SEAT_GREEN, sel);
+    const tint = tints.get(id);
+    if (tint) tmpColor.copy(TINTS[tint]);
+    else tmpColor.copy(s.base).lerp(SEAT_HOVER, hov * (1 - sel)).lerp(SEAT_GREEN, sel);
     for (const i of s.verts) s.colors.setXYZ(i, tmpColor.r, tmpColor.g, tmpColor.b);
     s.colors.needsUpdate = true;
+  }
+
+  // map : id -> 'sold' (réservé) ou 'blocked' (abonnement). Les autres sièges gardent leur couleur.
+  function setTints(map) {
+    const before = [...tints.keys()];
+    tints.clear();
+    for (const [id, t] of map) tints.set(id, t);
+    if (!ready) return;
+    new Set([...before, ...tints.keys()]).forEach((id) => paintSeat(id));
+  }
+
+  function setSold(ids) {
+    setTints(new Map(ids.map((id) => [id, "sold"])));
   }
 
   function setSelected(ids) {
@@ -515,6 +534,7 @@ function mount(container, { onPick, onHover, onFocus } = {}) {
     if (!box.isEmpty()) { box.expandByScalar(1.2); seatBox.copy(box); }
     prepareSeatColors();
     ready = true;
+    for (const id of tints.keys()) paintSeat(id);
     // Entrée en scène : la salle apparaît en fondu, la caméra arrive en tournant depuis plus haut.
     el.style.opacity = "1";
     if (!REDUCED) {
@@ -580,6 +600,8 @@ function mount(container, { onPick, onHover, onFocus } = {}) {
 
   const api = {
     setSelected,
+    setSold,
+    setTints,
     zoomTo,
     focusBlock(id) { if (!ready) { pendingFocus = id; return true; } return focusBlock(id); },
     viewFrom,
