@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-const MODEL_URL = "assets/3d/palais-des-sports.glb?v=11";
+const MODEL_URL = "assets/3d/palais-des-sports.glb?v=12";
 const OVERVIEW_POS = new THREE.Vector3(0, 46, 52);    // au-dessus du côté entrée, comme le plan officiel
 const OVERVIEW_TARGET = new THREE.Vector3(0, 0, 1);
 const COURT_CENTER = new THREE.Vector3(0, 1.0, 0);

@@ -1,6 +1,6 @@
 """Construit le Palais des Sports dans Blender d'après le plan officiel.
 
-- Positions des sections et escaliers : relevées sur l'image officielle (plan-officiel-1456x981.jpg),
+- Positions des sections, escaliers et couloirs sous les tribunes : relevées sur l'image officielle (plan-officiel-1456x981.jpg),
   calibrée par la caméra de arena_geo.py.
 - Sièges : vue sièges officielle de chaque bloc (plan-officiel.json), rangée par rangée, siège par siège.
 - Sortie : site/assets/3d/palais-des-sports.glb, site/js/seats-data.js, palais des sports.blend.
@@ -138,7 +138,7 @@ MAT = {
     "terrain": mat("terrain-rose", "#ff0a96", 0.5), "ligne": mat("ligne-blanche", "#ffffff", 0.5),
     "gris": mat("siege-gris", "#8f9196", 0.55), "bleu": mat("siege-bleu", "#2f56b0", 0.5),
     "court": mat("siege-courtside", "#ff0273", 0.5), "pmr": mat("pmr", "#1f6fd1", 0.6),
-    "navy": mat("marquage-navy", "#1d3f8f", 0.6),
+    "navy": mat("marquage-navy", "#1d3f8f", 0.6), "couloir": mat("couloir-sol", "#9aa1aa", 0.9),
 }
 
 
@@ -191,7 +191,7 @@ def side_rect(side, t0, t1, d0, d1):
 
 
 # ---------------------------------------------------------------- gradins en béton (marches, escaliers, vomitoires)
-bm_beton = bmesh.new(); bm_esc = bmesh.new(); bm_ombre = bmesh.new()
+bm_beton = bmesh.new(); bm_esc = bmesh.new(); bm_ombre = bmesh.new(); bm_couloir = bmesh.new()
 SIDE_RANGE = {"loin": (XL, XR), "proche": (XL, XR), "gauche": (ZF, ZN), "droite": (ZF, ZN)}
 for side, (a, b) in SIDE_RANGE.items():
     gaps = sorted(GAPS[side])
@@ -207,13 +207,21 @@ for side, (a, b) in SIDE_RANGE.items():
             d0 = 0.0 if k == 0 else D0 + k * DELTA
             d1 = D0 + (k + 1) * DELTA
             top = (k + 1) * RHO
-            if kind in ("seats", "vo"):   # ancien vomitoire : simples gradins sans sièges
+            if kind == "seats":
                 x0, x1, z0, z1 = side_rect(side, t0, t1, d0, d1)
                 box_plan(bm_beton, x0, x1, z0, z1, 0, top)
             elif kind == "st":         # deux demi-marches par rangée
                 dm = (d0 + d1) / 2
                 x0, x1, z0, z1 = side_rect(side, t0, t1, d0, dm); box_plan(bm_esc, x0, x1, z0, z1, 0, top - RHO / 2)
                 x0, x1, z0, z1 = side_rect(side, t0, t1, dm, d1); box_plan(bm_esc, x0, x1, z0, z1, 0, top)
+        if kind == "vo":               # couloir au sol qui passe sous la tribune (la coursive fait pont au-dessus)
+            x0, x1, z0, z1 = side_rect(side, t0, t1, 0.0, D_OUT)
+            box_plan(bm_couloir, x0, x1, z0, z1, 0, 0.012)                       # sol du couloir
+            roof0 = D_BACK - 2 * DELTA                                            # bord avant du pont
+            x0, x1, z0, z1 = side_rect(side, t0, t1, roof0, D_OUT)
+            box_plan(bm_beton, x0, x1, z0, z1, TOP - 0.10, TOP)                   # pont (coursive)
+            x0, x1, z0, z1 = side_rect(side, t0 + 0.02, t1 - 0.02, roof0 + 0.05, D_OUT + 0.01)
+            box_plan(bm_ombre, x0, x1, z0, z1, 0.012, TOP - 0.10)                # intérieur sombre du passage
         if kind == "st":               # palier sur le parquet au pied de l'escalier
             x0, x1, z0, z1 = side_rect(side, t0, t1, -0.18, 0.0)
             box_plan(bm_esc, x0, x1, z0, z1, 0, RHO / 2)
@@ -224,13 +232,19 @@ for cid in CORNERS:
         d0 = 0.0 if k == 0 else D0 + k * DELTA
         sector(bm_beton, cx, cz, d0, D0 + (k + 1) * DELTA, a1, da, (k + 1) * RHO)
     sector(bm_beton, cx, cz, D_BACK, D_OUT, a1, da, TOP)
-# coursive et façade
+# coursive et façade (interrompues par les couloirs, que la coursive enjambe)
 for side, (a, b) in SIDE_RANGE.items():
-    x0, x1, z0, z1 = side_rect(side, a, b, D_BACK, D_OUT)
-    box_plan(bm_beton, x0, x1, z0, z1, 0, TOP)
+    t = a
+    for g0, g1, kind in sorted(GAPS[side]) + [(b, b, "fin")]:
+        if kind not in ("vo", "fin"): continue
+        if g0 > t + 1e-6:
+            x0, x1, z0, z1 = side_rect(side, t, g0, D_BACK, D_OUT)
+            box_plan(bm_beton, x0, x1, z0, z1, 0, TOP)
+        t = g1
 finish("gradins-beton", bm_beton, MAT["beton"])
 finish("escaliers", bm_esc, MAT["escalier"])
-bm_ombre.free()
+finish("couloirs-ombre", bm_ombre, MAT["ombre"])
+finish("couloirs-sol", bm_couloir, MAT["couloir"])
 
 # ---------------------------------------------------------------- parquet, terrain, marquages
 bm = bmesh.new(); box_plan(bm, XL, XR, ZF, ZN, -0.03, 0.0); finish("sol-jeu", bm, MAT["sol"])
