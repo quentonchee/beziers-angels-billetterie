@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-const MODEL_URL = "assets/3d/palais-des-sports.glb?v=10";
+const MODEL_URL = "assets/3d/palais-des-sports.glb?v=11";
 const OVERVIEW_POS = new THREE.Vector3(0, 46, 52);    // au-dessus du côté entrée, comme le plan officiel
 const OVERVIEW_TARGET = new THREE.Vector3(0, 0, 1);
 const COURT_CENTER = new THREE.Vector3(0, 1.0, 0);
@@ -173,7 +173,8 @@ function mount(container, { onPick, onHover, onFocus } = {}) {
     const hit = hitAt(clientX, clientY);
     if (!hit) return null;
     const block = hit.object.name.slice("seats-".length);
-    if (focus && block !== focus && !viewMode) return null;   // en mode bloc, seuls ses sièges se choisissent
+    // en mode bloc, seuls ses sièges se choisissent (et les places PMR, posées au bout des rangées)
+    if (focus && block !== focus && block !== "pmr" && !viewMode) return null;
     let best = null, bestD = PICK_RADIUS;
     for (const [id, s] of seats) {
       if (s.block !== block) continue;
@@ -346,7 +347,7 @@ function mount(container, { onPick, onHover, onFocus } = {}) {
   // Les autres blocs s'effacent un peu, le bloc survolé ou zoomé ressort.
   function paintBlocks() {
     for (const [b, m] of blockMeshes) {
-      const dim = focus && b !== focus && !viewMode;
+      const dim = focus && b !== focus && b !== "pmr" && !viewMode;   // les places PMR restent visibles
       m.userData.opacity = dim ? 0.3 : 1;
       m.userData.glow = b === hoverBlock && b !== focus ? HOVER_GLOW : NO_GLOW;
     }

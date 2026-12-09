@@ -297,6 +297,16 @@ def place(bid, x, y, n_in, px, pz, y_top, bm, sellable, rows=NR):
 
 
 OVERLAY = []   # (u, v, couleur) pour la vérification sur l'image
+PMR_SPOTS = []  # (x, z, n_in, pas) : places manquantes de la dernière rangée = emplacements fauteuil
+
+
+def row0_gaps(bid, cols=None):
+    """Places vides de la dernière rangée (y = 0) : sur toute la largeur du bloc (cols),
+    ou seulement entre le premier et le dernier siège (coins, dont les rangées n'ont pas la même longueur)."""
+    xs = set(x for x, y, _ in SEATMAP[bid] if y == 0)
+    rng = range(cols) if cols else range(min(xs) + 1, max(xs))
+    return [x for x in rng if x not in xs]
+
 
 for bid, side, t0, t1 in STRAIGHT:
     S = SIDES[side]
@@ -309,6 +319,10 @@ for bid, side, t0, t1 in STRAIGHT:
         px, pz = S["pt"](t, row_d(y))
         place(bid, x, y, S["n_in"], px, pz, row_top(y), bm, True)
         OVERLAY.append((px, row_top(y) + 0.12, pz, "#ffcc00"))
+    for x in row0_gaps(bid, cols):
+        frac = (x + 0.5) / cols
+        t = t0 + frac * (t1 - t0) if S["sens"] > 0 else t1 - frac * (t1 - t0)
+        PMR_SPOTS.append((*S["pt"](t, row_d(0)), S["n_in"], (t1 - t0) / cols))
     finish(f"seats-{bid}", bm, MAT["gris"])
     BLOCKS_JS.append({"id": bid, "label": f"Bloc {bid}", "zone": "gradins-gris", "seats": len(seats), "rows": NR})
 
@@ -319,6 +333,9 @@ for cid in CORNERS:
         (px, pz), n_in = corner_pt(cid, row_d(y), (x + 0.5) * p)
         place(cid, x, y, n_in, px, pz, row_top(y), bm, True)
         OVERLAY.append((px, row_top(y) + 0.12, pz, "#ffcc00"))
+    for x in row0_gaps(cid):
+        (px, pz), n_in = corner_pt(cid, row_d(0), (x + 0.5) * p)
+        PMR_SPOTS.append((px, pz, n_in, p))
     finish(f"seats-{cid}", bm, MAT["gris"])
     BLOCKS_JS.append({"id": cid, "label": f"Bloc {cid}", "zone": "gradins-gris", "seats": len(SEATMAP[cid]), "rows": NR})
 
@@ -357,31 +374,16 @@ for bid in ["01", "02", "03", "04"]:
     if sellable:
         BLOCKS_JS.append({"id": bid, "label": f"Court-side {bid}", "zone": "courtside", "seats": len(grid), "rows": 2})
 
-# emplacements PMR (fauteuils) : sur la coursive en haut des tribunes, aux deux extrémités de chaque bloc
-D_WALK = D_BACK + WALK / 2      # milieu de la coursive
-PMR_W, PMR_D, PMR_IN = 0.38, 0.42, 0.24   # largeur, profondeur, retrait depuis le bout du bloc (u)
-pmr_spots = []                  # (x, z, n_in)
-for bid, side, t0, t1 in STRAIGHT:
-    S = SIDES[side]
-    for t in (t0 + PMR_IN, t1 - PMR_IN):
-        pmr_spots.append((*S["pt"](t, D_WALK), S["n_in"]))
-for cid in CORNERS:
-    zs, cx, cz, n1, n2, a1, da = corner_frame(cid)
-    S_len = abs(cz - zs)
-    xm = max(x for x, y, _ in SEATMAP[cid] if y == 0)
-    e = (xm + 1) * corner_pitch(cid) - S_len - abs(da) * row_d(0)   # bout du bloc sur le côté long
-    for s_ in (PMR_IN, S_len + abs(da) * D_WALK + e - PMR_IN):
-        pt, n_in = corner_pt(cid, D_WALK, s_)
-        pmr_spots.append((*pt, n_in))
+# emplacements PMR (fauteuils) : la place laissée vide dans la dernière rangée, près de chaque bout de bloc
 bm = bmesh.new()
-for i, (px, pz, n_in) in enumerate(pmr_spots):
+for i, (px, pz, n_in, pitch) in enumerate(PMR_SPOTS):
     f = Vector((n_in[0], -n_in[1], 0)).normalized(); l = Vector((-f.y, f.x, 0))
-    add_box(bm, W(px, TOP + 0.012, pz), l, f, PMR_W * K, PMR_D * K, 0.024 * K)
-    empty(f"seat-pmr-0-{i}", px, pz, TOP)
+    add_box(bm, W(px, row_top(0) + 0.012, pz), l, f, pitch * 0.92 * K, DELTA * 0.9 * K, 0.024 * K)
+    empty(f"seat-pmr-0-{i}", px, pz, row_top(0))
     SEATS_JS.append({"id": f"pmr-0-{i}", "block": "pmr", "row": 1, "num": i + 1})
-    OVERLAY.append((px, TOP + 0.02, pz, "#00ff88"))
+    OVERLAY.append((px, row_top(0) + 0.02, pz, "#00ff88"))
 finish("seats-pmr", bm, MAT["pmr"])
-BLOCKS_JS.append({"id": "pmr", "label": "Emplacements PMR", "zone": "pmr", "seats": len(pmr_spots), "rows": 1})
+BLOCKS_JS.append({"id": "pmr", "label": "Emplacements PMR", "zone": "pmr", "seats": len(PMR_SPOTS), "rows": 1})
 
 # ---------------------------------------------------------------- marquages « ENTREE PUBLIC » au sol
 def label(name, text, a, b, size):
