@@ -1,38 +1,49 @@
 /*
- * Boutique — maquette.
- * Filtres repris du site officiel (catégories, tailles, coloris, tri).
- * Les noms d'articles, descriptions, visuels et prix sont des PLACEHOLDERS : le catalogue réel
- * (chargé en JavaScript sur beziers-angels.com) reste à reprendre avec le club.
- * Les prix sont indicatifs et servent uniquement à tester le panier.
+ * Boutique : articles, photos et prix repris de la boutique officielle (beziers-angels.com).
+ * Tailles et coloris : non lus sur le site officiel, à confirmer avec le club (tailles indicatives).
+ * Le coloris « Unique » correspond aux articles sans numéro de joueuse.
  */
 window.SHOP_FILTERS = {
-  categories: ["Maillots", "Vestes et survêtements", "T-shirts et sweats", "Entraîneur", "Enfants", "Accessoires"],
-  sizes: ["XXS", "XS", "S", "M", "L", "XL", "XXL", "39-43", "44-47", "Taille unique", "400 ml", "4-6 ans", "6-8 ans", "8-10 ans", "10-12 ans"],
-  colours: ["N°4", "N°5", "N°6", "N°7", "N°8", "N°9", "N°10", "N°11", "N°13", "N°14", "N°16", "N°21", "Entraîneur"]
+  categories: ["Maillots", "Shorts", "Survêtements"],
+  sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+  colours: ["N°4", "N°5", "N°7", "N°8", "N°11", "N°29"]
 };
 
 const ADULT = ["XS", "S", "M", "L", "XL", "XXL"];
-const KIDS = ["4-6 ans", "6-8 ans", "8-10 ans", "10-12 ans"];
 
 window.SHOP_PRODUCTS = [
-  { id: "maillot-match", name: "Maillot match", cat: "Maillots", price: 60, popularity: 10,
-    sizes: ADULT, colours: ["N°4", "N°6", "N°9"], desc: "Maillot de match porté par les joueuses. Description à reprendre du club." },
-  { id: "maillot-entrainement", name: "Maillot d'entraînement", cat: "Maillots", price: 45, popularity: 6,
-    sizes: ADULT, colours: ["N°5", "N°7"], desc: "Maillot d'entraînement. Description à reprendre du club." },
-  { id: "tshirt-supporter", name: "T-shirt supporter", cat: "T-shirts et sweats", price: 25, popularity: 8,
-    sizes: ADULT, colours: ["N°5", "N°8"], desc: "T-shirt aux couleurs du club. Description à reprendre du club." },
-  { id: "sweat-capuche", name: "Sweat à capuche", cat: "T-shirts et sweats", price: 49, popularity: 7,
-    sizes: ADULT, colours: ["N°4", "N°21"], desc: "Sweat à capuche. Description à reprendre du club." },
-  { id: "survetement", name: "Survêtement", cat: "Vestes et survêtements", price: 79, popularity: 5,
-    sizes: ["XS", "S", "M", "L", "XL"], colours: ["N°10", "N°11"], desc: "Survêtement d'équipe. Description à reprendre du club." },
-  { id: "veste-coupe-vent", name: "Veste coupe-vent", cat: "Vestes et survêtements", price: 69, popularity: 4,
-    sizes: ["S", "M", "L", "XL"], colours: ["N°13", "N°14"], desc: "Veste coupe-vent. Description à reprendre du club." },
-  { id: "tenue-entraineur", name: "Tenue entraîneur", cat: "Entraîneur", price: 55, popularity: 3,
-    sizes: ADULT, colours: ["Entraîneur"], desc: "Tenue réservée au staff technique. Description à reprendre du club." },
-  { id: "tshirt-enfant", name: "T-shirt enfant", cat: "Enfants", price: 18, popularity: 9,
-    sizes: KIDS, colours: ["N°5", "N°16"], desc: "T-shirt pour les plus jeunes supporters. Description à reprendre du club." },
-  { id: "echarpe", name: "Écharpe supporter", cat: "Accessoires", price: 15, popularity: 2,
-    sizes: ["Taille unique"], colours: ["N°21"], desc: "Écharpe supporter. Description à reprendre du club." },
-  { id: "gourde", name: "Gourde 400 ml", cat: "Accessoires", price: 12, popularity: 1,
-    sizes: ["400 ml"], colours: ["N°9"], desc: "Gourde aux couleurs du club. Description à reprendre du club." }
+  { id: "maillot-domicile-26-27", name: "Maillot domicile 26/27", cat: "Maillots", price: 70, popularity: 17,
+    img: "assets/boutique/maillot-domicile-26-27.jpg", sizes: ADULT, colours: ["Unique"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "maillot-domicile-26-27-n4", name: "Maillot domicile 26/27 N°4", cat: "Maillots", price: 80, popularity: 16,
+    img: "assets/boutique/maillot-domicile-26-27-n4.jpg", sizes: ADULT, colours: ["N°4"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "maillot-domicile-26-27-n5", name: "Maillot domicile 26/27 N°5", cat: "Maillots", price: 80, popularity: 15,
+    img: "assets/boutique/maillot-domicile-26-27-n5.jpg", sizes: ADULT, colours: ["N°5"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "maillot-domicile-26-27-n7", name: "Maillot domicile 26/27 N°7", cat: "Maillots", price: 80, popularity: 14,
+    img: "assets/boutique/maillot-domicile-26-27-n7.jpg", sizes: ADULT, colours: ["N°7"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "maillot-domicile-26-27-n8", name: "Maillot domicile 26/27 N°8", cat: "Maillots", price: 80, popularity: 13,
+    img: "assets/boutique/maillot-domicile-26-27-n8.jpg", sizes: ADULT, colours: ["N°8"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "maillot-domicile-26-27-n11", name: "Maillot domicile 26/27 N°11", cat: "Maillots", price: 80, popularity: 12,
+    img: "assets/boutique/maillot-domicile-26-27-n11.jpg", sizes: ADULT, colours: ["N°11"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "maillot-domicile-26-27-n29", name: "Maillot domicile 26/27 N°29", cat: "Maillots", price: 80, popularity: 11,
+    img: "assets/boutique/maillot-domicile-26-27-n29.jpg", sizes: ADULT, colours: ["N°29"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "maillot-exterieur-26-27", name: "Maillot exterieur 26/27", cat: "Maillots", price: 70, popularity: 10,
+    img: "assets/boutique/maillot-exterieur-26-27.jpg", sizes: ADULT, colours: ["Unique"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "maillot-exterieur-26-27-n4", name: "Maillot exterieur 26/27 N°4", cat: "Maillots", price: 80, popularity: 9,
+    img: "assets/boutique/maillot-exterieur-26-27-n4.jpg", sizes: ADULT, colours: ["N°4"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "maillot-exterieur-26-27-n5", name: "Maillot exterieur 26/27 N°5", cat: "Maillots", price: 80, popularity: 8,
+    img: "assets/boutique/maillot-exterieur-26-27-n5.jpg", sizes: ADULT, colours: ["N°5"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "maillot-exterieur-26-27-n7", name: "Maillot exterieur 26/27 N°7", cat: "Maillots", price: 80, popularity: 7,
+    img: "assets/boutique/maillot-exterieur-26-27-n7.jpg", sizes: ADULT, colours: ["N°7"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "maillot-exterieur-26-27-n8", name: "Maillot exterieur 26/27 N°8", cat: "Maillots", price: 80, popularity: 6,
+    img: "assets/boutique/maillot-exterieur-26-27-n8.jpg", sizes: ADULT, colours: ["N°8"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "maillot-exterieur-26-27-n11", name: "Maillot exterieur 26/27 N°11", cat: "Maillots", price: 80, popularity: 5,
+    img: "assets/boutique/maillot-exterieur-26-27-n11.jpg", sizes: ADULT, colours: ["N°11"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "haut-de-survetement-26-27", name: "Haut de survêtement 26/27", cat: "Survêtements", price: 80, popularity: 4,
+    img: "assets/boutique/haut-de-survetement-26-27.jpg", sizes: ADULT, colours: ["Unique"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "bas-de-survetement-26-27", name: "Bas de survêtement 26/27", cat: "Survêtements", price: 80, popularity: 3,
+    img: "assets/boutique/bas-de-survetement-26-27.jpg", sizes: ADULT, colours: ["Unique"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "short-domicile-26-27", name: "Short domicile 26/27", cat: "Shorts", price: 30, popularity: 2,
+    img: "assets/boutique/short-domicile-26-27.jpg", sizes: ADULT, colours: ["Unique"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." },
+  { id: "short-exterieur-26-27", name: "Short exterieur 26/27", cat: "Shorts", price: 30, popularity: 1,
+    img: "assets/boutique/short-exterieur-26-27.jpg", sizes: ADULT, colours: ["Unique"], desc: "Article de la boutique officielle du club. Tailles et coloris à confirmer avec le club." }
 ];

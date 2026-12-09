@@ -41,6 +41,9 @@
     return name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   }
 
+  function playerPhoto(n) { return (window.PEOPLE_PHOTOS && PEOPLE_PHOTOS.players[n]) || ""; }
+  function staffPhoto(name) { return (window.PEOPLE_PHOTOS && PEOPLE_PHOTOS.staff[name.toLowerCase()]) || ""; }
+
   function renderRoster() {
     const list = ROSTER.filter((p) => rosterFilter === "Toutes" || p.position === rosterFilter);
     const photo = teamPhoto();
@@ -53,7 +56,7 @@
       <ul class="player-grid">
         ${list.map((p) => `
           <li class="player">
-            <div class="player-visual" aria-hidden="true"><span>${esc(initials(p.name))}</span><small>Photo à associer</small></div>
+            <div class="player-visual">${playerPhoto(p.n) ? `<img src="${playerPhoto(p.n)}" alt="${esc(p.name)}" loading="lazy">` : `<span>${esc(initials(p.name))}</span>`}</div>
             <div class="player-body">
               <span class="player-num">${p.n}</span>
               <h2 class="player-name">${esc(p.name)}</h2>
@@ -88,15 +91,18 @@
     </div></fieldset>`;
   }
 
+  function productVisual(p, cls) {
+    return `<div class="product-visual${cls ? " " + cls : ""}"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"></div>`;
+  }
+
   function productCard(p) {
     return `<li class="product">
       <a href="#boutique/${p.id}" class="product-link">
-        <div class="product-visual" aria-hidden="true"><span>Visuel à fournir</span></div>
+        ${productVisual(p, "")}
         <div class="product-body">
           <p class="product-cat">${esc(p.cat)}</p>
           <h2 class="product-name">${esc(p.name)}</h2>
           <p class="product-price">${fmt(p.price)} <small>indicatif</small></p>
-          <p class="product-sizes">${p.sizes.length} taille${p.sizes.length > 1 ? "s" : ""} · ${p.colours.length} coloris</p>
         </div>
       </a>
     </li>`;
@@ -139,7 +145,7 @@
     return `<section class="band"><div class="wrap">
       <nav class="crumbs" aria-label="Fil d'Ariane"><a href="#boutique">Boutique</a> <span aria-hidden="true">/</span> ${esc(p.name)}</nav>
       <div class="product-detail">
-        <div class="product-visual big" aria-hidden="true"><span>Visuel à fournir</span></div>
+        ${productVisual(p, "big")}
         <div class="product-info">
           <p class="product-cat">${esc(p.cat)}</p>
           <h1>${esc(p.name)}</h1>
@@ -188,10 +194,10 @@
       <ul class="cart-lines">
         ${lines.map((l) => `
           <li class="cart-line" data-line="${esc(lineKey(l))}">
-            <div class="product-visual small" aria-hidden="true"><span>Visuel</span></div>
+            ${productVisual(l.product, "small")}
             <div class="cart-info">
               <h2>${esc(l.product.name)}</h2>
-              <p class="muted small">Taille ${esc(l.size)} · ${esc(l.colour)} · ${fmt(l.product.price)} l'unité</p>
+              <p class="muted small">Taille ${esc(l.size)}${l.colour !== "Unique" ? " · " + esc(l.colour) : ""} · ${fmt(l.product.price)} l'unité</p>
               <div class="stepper small" role="group" aria-label="Quantité de ${esc(l.product.name)}">
                 <button type="button" data-cart-qty="-1" aria-label="Retirer un article">−</button>
                 <output>${l.qty}</output>
@@ -204,7 +210,7 @@
             </div>
           </li>`).join("")}
       </ul>
-      <div class="cart-total">
+      <div class="basket-total">
         <p><span>Total indicatif</span><strong>${fmt(total)}</strong></p>
         <button type="button" class="btn btn-accent btn-block" data-checkout>Passer commande</button>
         <p class="form-msg" role="status" aria-live="polite"></p>
@@ -300,22 +306,23 @@
 
   /* ---------- Staff, calendrier, classement, équipes amateur, business club ---------- */
   const STAFF = [
-    { role: "Entraîneur principal", people: ["Fabien Simondet"] },
-    { role: "Préparateur physique", people: ["Antoine Havard"] },
-    { role: "Statisticien", people: ["Lucas Leedham"] },
-    { role: "Médecin et coordinateur médical", people: ["Ludovic Denais"] },
-    { role: "Staff médical", people: ["Hervé Silbert"], note: "rôle exact à confirmer" },
-    { role: "Kinésithérapeutes", people: ["Guillaume Peyre", "Justine Sevilla", "Sébastien Dumas"] },
+    { name: "Fabien Simondet", role: "Entraîneur principal" },
+    { name: "Antoine Havard", role: "Préparateur physique" },
+    { name: "Lucas Leedham", role: "Statisticien" },
+    { name: "Ludovic Denais", role: "Médecin et coordinateur médical" },
+    { name: "Guillaume Peyre", role: "Kinésithérapeute" },
+    { name: "Hervé Silbert", role: "Rôle non précisé sur le site officiel" },
+    { name: "Justine Sevilla", role: "Rôle non précisé sur le site officiel" },
+    { name: "Sébastien Dumas", role: "Rôle non précisé sur le site officiel" },
   ];
 
   function renderStaff() {
     return `<section class="band"><div class="wrap">
       <header class="page-head"><h1>Staff</h1><p class="lede">Le staff de l'équipe pro, saison 2026-2027.</p></header>
       <ul class="staff-grid">
-        ${STAFF.map((g) => `<li class="staff-card">
-          <h2>${esc(g.role)}</h2>
-          <ul>${g.people.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
-          ${g.note ? `<p class="muted small">${esc(g.note)}</p>` : ""}
+        ${STAFF.map((p) => `<li class="staff-card">
+          <div class="staff-photo">${staffPhoto(p.name) ? `<img src="${staffPhoto(p.name)}" alt="${esc(p.name)}" loading="lazy">` : `<span>${esc(initials(p.name))}</span>`}</div>
+          <div class="staff-body"><h2>${esc(p.name)}</h2><p class="muted small">${esc(p.role)}</p></div>
         </li>`).join("")}
       </ul>
     </div></section>`;
@@ -430,7 +437,7 @@
       const li = t.closest("[data-line]");
       let cart = getCart();
       if (d.checkout !== undefined) {
-        const msg = $(".cart-total .form-msg");
+        const msg = $(".basket-total .form-msg");
         if (msg) msg.textContent = "Maquette : commande non envoyée (démonstration).";
         return;
       }

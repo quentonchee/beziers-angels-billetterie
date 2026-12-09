@@ -578,8 +578,8 @@ fieldset.filter legend { font-weight: 700; margin-bottom: .3rem; padding: 0; }
 .cart-info { flex: 1; display: grid; gap: .4rem; }
 .cart-info h2 { font-size: 1.05rem; margin: 0; }
 .cart-side { text-align: right; display: grid; gap: .4rem; justify-items: end; }
-.cart-total { background: var(--bg-2); border-radius: var(--r-lg); padding: 1rem; max-width: 520px; }
-.cart-total p:first-child { display: flex; justify-content: space-between; font-size: 1.1rem; margin: 0 0 .8rem; }
+.basket-total { background: var(--bg-2); border-radius: var(--r-lg); padding: 1rem; max-width: 520px; display: block; border-top: 0; margin-top: 0; padding-top: 1rem; font-weight: 400; }
+.basket-total p:first-child { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.1rem; margin: 0 0 .8rem; }
 
 /* Galerie */
 .album-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
@@ -616,3 +616,16 @@ body.lb-open { overflow: hidden; }
 .match-row p { margin: .2rem 0 0; }
 .bullets { padding-left: 1.2rem; }
 .bullets li { margin-bottom: .4rem; }
+
+/* Photos officielles : fiches joueuses et staff */
+.player-visual { overflow: hidden; }
+.player-visual img, .staff-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.staff-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.staff-card { padding: 0; overflow: hidden; }
+.staff-photo { aspect-ratio: 4 / 5; background: linear-gradient(160deg, var(--navy), var(--blue)); color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 2.2rem; font-weight: 800; }
+.staff-body { padding: .8rem .9rem 1rem; }
+.staff-card .staff-body h2 { font-size: 1.05rem; text-transform: none; letter-spacing: 0; color: inherit; font-weight: 700; margin: 0 0 .2rem; }
+
+/* Photos produits */
+.product-visual { overflow: hidden; background: #fff; }
+.product-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
