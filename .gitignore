@@ -10,3 +10,7 @@
 .claude/
 .DS_Store
 __pycache__/
+
+# Photos du club (copies du site officiel) : ne pas publier sur GitHub Pages
+/photos-beziers-angels/
+/site/assets/photos/

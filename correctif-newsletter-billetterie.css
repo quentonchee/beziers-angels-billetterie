@@ -1,0 +1,28 @@
+/*
+ * Correctif de décalage de mise en page (CLS) - page billetterie
+ * Site : https://www.beziers-angels.com/billetterie (plateforme Memberz)
+ *
+ * Cause mesurée (Lighthouse, CLS 0,52) :
+ *  - le bloc "Restez informé" (.newsletter_n_6_container) n'a pas de hauteur réservée :
+ *    son image de fond (files.memberz.net/bav/newsletter.jpg, 1,6 Mo) arrive tard ;
+ *  - les visuels de la section "Matchs" (div.blocMatch) sont affichés sans taille fixe
+ *    en hauteur, ce qui pousse le bloc newsletter vers le bas une fois chargés.
+ *
+ * À appliquer via les réglages CSS personnalisés de Memberz (ou à demander à leur support).
+ * La valeur min-height ci-dessous est une estimation : mesurer la hauteur réelle du bloc
+ * dans les outils de développement du navigateur (.newsletter_n_6_container) et l'ajuster.
+ */
+
+/* 1. Réserver la place du bloc newsletter avant le chargement de son image */
+.newsletter_n_6_container .imgCover {
+  min-height: 420px;              /* à remplacer par la hauteur mesurée */
+  background-color: #1d2b4f;      /* couleur de repli pendant le chargement */
+  box-sizing: border-box;
+}
+
+/* 2. Fixer la taille des visuels de la section Matchs (110 x 110 px, mesurés) */
+div.blocMatch > div.row > div.col-xs-5 > img {
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+}

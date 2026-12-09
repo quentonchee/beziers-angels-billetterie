@@ -21,9 +21,7 @@
   const NAV = [
     { label: "Actus", href: "#actus" },
     { label: "Club", children: [
-      { label: "Club des supporters", href: "#club-supporters" },
-      { label: "Historique", href: "#club-historique" },
-      { label: "Organigramme", href: "#club-organigramme" }] },
+      { label: "Club des supporters", href: "#club-supporters" }] },
     { label: "Équipe pro", children: [
       { label: "Effectif", href: "#equipe-effectif" },
       { label: "Staff", href: "#equipe-staff" },
@@ -84,7 +82,7 @@
   }
 
   function officialLink(url, label) {
-    return `<p class="link-row"><a class="btn btn-ghost" href="${url}" target="_blank" rel="noopener">${label || "Voir sur le site officiel"}</a></p>`;
+    return ""; // liens vers le site officiel retirés de la maquette
   }
 
   function pageHead(title) {
@@ -213,7 +211,6 @@
   function generic(title, text, url) {
     return `<section class="band"><div class="wrap narrow">${pageHead(title)}
       <p class="lede">${esc(text)}</p>
-      <p class="muted small">Contenu à reprendre du site officiel.</p>
       ${officialLink(url)}</div></section>`;
   }
 
@@ -341,11 +338,13 @@
     const { name, arg } = currentRoute();
     const app = $("#app");
     let html;
-    if (name === "amateur") html = PAGES.amateur(arg);
+    if (window.NEWPAGES && NEWPAGES.pages[name]) html = NEWPAGES.pages[name](arg);
+    else if (name === "amateur") html = PAGES.amateur(arg);
     else if (name === "actu") html = PAGES.actu(arg);
     else if (PAGES[name]) html = PAGES[name]();
     else html = PAGES.accueil();
     app.innerHTML = html;
+    if (window.NEWPAGES) NEWPAGES.afterRender(name);
     document.body.classList.toggle("is-shop", name === "billetterie");
     if (name === "billetterie") initShop();
     if (name === "accueil") startCountdown();

@@ -49,12 +49,24 @@ window.PMR_COMPANION_PRICE = 8; // placeholder
 
 /* Effectif saison 2026-2027 — site officiel */
 window.ROSTER = [
-  { n: 1, name: "Céline Jebens" }, { n: 3, name: "Lisa Goualle" }, { n: 4, name: "Jenna Ewert" },
-  { n: 5, name: "Tea Radovic" }, { n: 6, name: "Valerin Carabali" }, { n: 7, name: "Nada Meawad" },
-  { n: 8, name: "Martin Pauline" }, { n: 11, name: "Yona Abdramane" }, { n: 12, name: "Simone Kellenberger" },
-  { n: 13, name: "Nora Legrand" }, { n: 15, name: "Lilou Santer" }, { n: 16, name: "Manon Bernard" },
-  { n: 18, name: "Lucy Borowski" }, { n: 21, name: "Maëlyss Hallart" }, { n: 22, name: "Alice Budon" },
-  { n: 23, name: "Léna Panchaud" }, { n: 24, name: "Anna Amoros" }, { n: 29, name: "Rita Sebiti" }
+  { n: 1, name: "Céline Jebens", height: 188, nationality: "Allemande", position: "Pointue" },
+  { n: 3, name: "Lisa Goualle", height: 184, nationality: "Française", position: "Centrale" },
+  { n: 4, name: "Jenna Ewert", height: 175, nationality: "Américaine", position: "Passeuse" },
+  { n: 5, name: "Tea Radovic", height: 188, nationality: "Belge", position: "Réceptionneuse-attaquante" },
+  { n: 6, name: "Valerin Carabali", height: 183, nationality: "Colombienne", position: "Centrale" },
+  { n: 7, name: "Nada Meawad", height: 180, nationality: "Égyptienne", position: "Réceptionneuse-attaquante" },
+  { n: 8, name: "Martin Pauline", height: 170, nationality: "Française", position: "Passeuse" },
+  { n: 11, name: "Yona Abdramane", height: 165, nationality: "Française", position: "Libéro" },
+  { n: 12, name: "Simone Kellenberger", height: 182, nationality: "Suisse", position: "Réceptionneuse-attaquante" },
+  { n: 13, name: "Nora Legrand", height: 186, nationality: "Française", position: "Centrale" },
+  { n: 15, name: "Lilou Santer", height: 175, nationality: "Française", position: "Réceptionneuse-attaquante" },
+  { n: 16, name: "Manon Bernard", height: 175, nationality: "Française", position: "Libéro" },
+  { n: 18, name: "Lucy Borowski", height: 188, nationality: "Canadienne", position: "Réceptionneuse-attaquante" },
+  { n: 21, name: "Maëlyss Hallart", height: 187, nationality: "Française", position: "Centrale" },
+  { n: 22, name: "Alice Budon", height: 162, nationality: "Française", position: "Libéro" },
+  { n: 23, name: "Léna Panchaud", height: 172, nationality: "Suisse", position: "Passeuse" },
+  { n: 24, name: "Anna Amoros", height: 175, nationality: "Française", position: "Réceptionneuse-attaquante" },
+  { n: 29, name: "Rita Sebiti", height: 188, nationality: "Française", position: "Centrale" }
 ];
 
 /* Partenaires : logos téléchargés depuis les bandeaux du site officiel (assets/partenaires/). */
