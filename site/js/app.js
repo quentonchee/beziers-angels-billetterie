@@ -453,7 +453,7 @@
     back.hidden = !b;
     sel.value = b ? b.id : "";
     hint.textContent = b
-      ? `${b.label} · touchez les sièges pour les choisir. Une place PMR est en vert.`
+      ? `${b.label} · touchez les sièges pour les choisir. Les places PMR sont en bleu, en haut des tribunes.`
       : "Touchez un bloc pour zoomer dessus, puis choisissez vos sièges.";
     zoom = 1;
     $("#zoom-val").textContent = "100 %";

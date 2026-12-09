@@ -1,6 +1,6 @@
 """Construit le Palais des Sports dans Blender d'après le plan officiel.
 
-- Positions des sections, escaliers et vomitoires : relevées sur l'image officielle (plan-officiel-1456x981.jpg),
+- Positions des sections et escaliers : relevées sur l'image officielle (plan-officiel-1456x981.jpg),
   calibrée par la caméra de arena_geo.py.
 - Sièges : vue sièges officielle de chaque bloc (plan-officiel.json), rangée par rangée, siège par siège.
 - Sortie : site/assets/3d/palais-des-sports.glb, site/js/seats-data.js, palais des sports.blend.
@@ -137,7 +137,7 @@ MAT = {
     "ombre": mat("vomitoire-ombre", "#3a3f47", 0.9), "sol": mat("sol-bleu", "#1d3a86", 0.45),
     "terrain": mat("terrain-rose", "#ff0a96", 0.5), "ligne": mat("ligne-blanche", "#ffffff", 0.5),
     "gris": mat("siege-gris", "#8f9196", 0.55), "bleu": mat("siege-bleu", "#2f56b0", 0.5),
-    "court": mat("siege-courtside", "#ff0273", 0.5), "pmr": mat("pmr", "#0f9d6a", 0.6),
+    "court": mat("siege-courtside", "#ff0273", 0.5), "pmr": mat("pmr", "#1f6fd1", 0.6),
     "navy": mat("marquage-navy", "#1d3f8f", 0.6),
 }
 
@@ -207,19 +207,13 @@ for side, (a, b) in SIDE_RANGE.items():
             d0 = 0.0 if k == 0 else D0 + k * DELTA
             d1 = D0 + (k + 1) * DELTA
             top = (k + 1) * RHO
-            if kind == "seats":
+            if kind in ("seats", "vo"):   # ancien vomitoire : simples gradins sans sièges
                 x0, x1, z0, z1 = side_rect(side, t0, t1, d0, d1)
                 box_plan(bm_beton, x0, x1, z0, z1, 0, top)
             elif kind == "st":         # deux demi-marches par rangée
                 dm = (d0 + d1) / 2
                 x0, x1, z0, z1 = side_rect(side, t0, t1, d0, dm); box_plan(bm_esc, x0, x1, z0, z1, 0, top - RHO / 2)
                 x0, x1, z0, z1 = side_rect(side, t0, t1, dm, d1); box_plan(bm_esc, x0, x1, z0, z1, 0, top)
-        if kind == "vo":               # vomitoire : bloc plein et ouverture sombre côté coursive
-            x0, x1, z0, z1 = side_rect(side, t0, t1, 0.0, D_BACK)
-            box_plan(bm_beton, x0, x1, z0, z1, 0, TOP + 0.35 * RHO)
-            pad = 0.12
-            x0, x1, z0, z1 = side_rect(side, t0 + pad, t1 - pad, D_BACK - 1.6 * DELTA, D_BACK + 0.02)
-            box_plan(bm_ombre, x0, x1, z0, z1, TOP - 2.5 * RHO, TOP + 0.36 * RHO)
         if kind == "st":               # palier sur le parquet au pied de l'escalier
             x0, x1, z0, z1 = side_rect(side, t0, t1, -0.18, 0.0)
             box_plan(bm_esc, x0, x1, z0, z1, 0, RHO / 2)
@@ -236,7 +230,7 @@ for side, (a, b) in SIDE_RANGE.items():
     box_plan(bm_beton, x0, x1, z0, z1, 0, TOP)
 finish("gradins-beton", bm_beton, MAT["beton"])
 finish("escaliers", bm_esc, MAT["escalier"])
-finish("vomitoires", bm_ombre, MAT["ombre"])
+bm_ombre.free()
 
 # ---------------------------------------------------------------- parquet, terrain, marquages
 bm = bmesh.new(); box_plan(bm, XL, XR, ZF, ZN, -0.03, 0.0); finish("sol-jeu", bm, MAT["sol"])
@@ -363,17 +357,31 @@ for bid in ["01", "02", "03", "04"]:
     if sellable:
         BLOCKS_JS.append({"id": bid, "label": f"Court-side {bid}", "zone": "courtside", "seats": len(grid), "rows": 2})
 
-# emplacements PMR (fauteuils) : sur le parquet devant le bloc C, côté entrée publique (à confirmer avec le club)
+# emplacements PMR (fauteuils) : sur la coursive en haut des tribunes, aux deux extrémités de chaque bloc
+D_WALK = D_BACK + WALK / 2      # milieu de la coursive
+PMR_W, PMR_D, PMR_IN = 0.38, 0.42, 0.24   # largeur, profondeur, retrait depuis le bout du bloc (u)
+pmr_spots = []                  # (x, z, n_in)
+for bid, side, t0, t1 in STRAIGHT:
+    S = SIDES[side]
+    for t in (t0 + PMR_IN, t1 - PMR_IN):
+        pmr_spots.append((*S["pt"](t, D_WALK), S["n_in"]))
+for cid in CORNERS:
+    zs, cx, cz, n1, n2, a1, da = corner_frame(cid)
+    S_len = abs(cz - zs)
+    xm = max(x for x, y, _ in SEATMAP[cid] if y == 0)
+    e = (xm + 1) * corner_pitch(cid) - S_len - abs(da) * row_d(0)   # bout du bloc sur le côté long
+    for s_ in (PMR_IN, S_len + abs(da) * D_WALK + e - PMR_IN):
+        pt, n_in = corner_pt(cid, D_WALK, s_)
+        pmr_spots.append((*pt, n_in))
 bm = bmesh.new()
-for x in range(8):
-    px = -10.45 + x * 0.42; pz = ZN - 0.40
-    f = Vector((0, 1, 0)); l = Vector((1, 0, 0))
-    add_box(bm, W(px, 0.004, pz), l, f, 0.36 * K, 0.50 * K, 0.01)
-    empty(f"seat-pmr-0-{x}", px, pz, 0.0)
-    SEATS_JS.append({"id": f"pmr-0-{x}", "block": "pmr", "row": 1, "num": x + 1})
-    OVERLAY.append((px, 0.02, pz, "#00ff88"))
+for i, (px, pz, n_in) in enumerate(pmr_spots):
+    f = Vector((n_in[0], -n_in[1], 0)).normalized(); l = Vector((-f.y, f.x, 0))
+    add_box(bm, W(px, TOP + 0.012, pz), l, f, PMR_W * K, PMR_D * K, 0.024 * K)
+    empty(f"seat-pmr-0-{i}", px, pz, TOP)
+    SEATS_JS.append({"id": f"pmr-0-{i}", "block": "pmr", "row": 1, "num": i + 1})
+    OVERLAY.append((px, TOP + 0.02, pz, "#00ff88"))
 finish("seats-pmr", bm, MAT["pmr"])
-BLOCKS_JS.append({"id": "pmr", "label": "Emplacements PMR", "zone": "pmr", "seats": 8, "rows": 1})
+BLOCKS_JS.append({"id": "pmr", "label": "Emplacements PMR", "zone": "pmr", "seats": len(pmr_spots), "rows": 1})
 
 # ---------------------------------------------------------------- marquages « ENTREE PUBLIC » au sol
 def label(name, text, a, b, size):

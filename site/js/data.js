@@ -39,7 +39,7 @@ window.NEWS = [
 window.ZONES = {
   courtside:        { label: "Courtside",           price: 22, color: "#ff0273", desc: "Au bord du terrain, au plus près du jeu." },
   "gradins-gris":   { label: "Gradins gris",        price: 12, color: "#8c96ab", desc: "Gradins supérieurs, tarif accessible." },
-  pmr:              { label: "Place PMR",           price: 14, color: "#0f9d6a", desc: "Fauteuil roulant. Justificatif obligatoire.", pmr: true }
+  pmr:              { label: "Place PMR",           price: 14, color: "#1f6fd1", desc: "Fauteuil roulant. Justificatif obligatoire.", pmr: true }
 };
 window.PMR_COMPANION_PRICE = 8; // placeholder
 

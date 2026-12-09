@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-const MODEL_URL = "assets/3d/palais-des-sports.glb?v=9";
+const MODEL_URL = "assets/3d/palais-des-sports.glb?v=10";
 const OVERVIEW_POS = new THREE.Vector3(0, 46, 52);    // au-dessus du côté entrée, comme le plan officiel
 const OVERVIEW_TARGET = new THREE.Vector3(0, 0, 1);
 const COURT_CENTER = new THREE.Vector3(0, 1.0, 0);
@@ -186,7 +186,7 @@ function mount(container, { onPick, onHover, onFocus } = {}) {
   // Chaque bloc de sièges est un seul maillage : on rattache chaque sommet au siège le plus proche,
   // puis on lui donne une couleur propre (la couleur du matériau passe dans les sommets).
   function prepareSeatColors() {
-    const CELL = 0.6, R2 = 0.5 * 0.5;
+    const CELL = 0.7, R2 = 0.65 * 0.65;
     const key = (x, z) => x + "," + z;
     const byBlock = new Map();
     for (const [id, s] of seats) {
