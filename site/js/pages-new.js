@@ -198,15 +198,15 @@
             <div class="cart-info">
               <h2>${esc(l.product.name)}</h2>
               <p class="muted small">Taille ${esc(l.size)}${l.colour !== "Unique" ? " · " + esc(l.colour) : ""} · ${fmt(l.product.price)} l'unité</p>
-              <div class="stepper small" role="group" aria-label="Quantité de ${esc(l.product.name)}">
-                <button type="button" data-cart-qty="-1" aria-label="Retirer un article">−</button>
-                <output>${l.qty}</output>
-                <button type="button" data-cart-qty="1" aria-label="Ajouter un article">+</button>
-              </div>
             </div>
-            <div class="cart-side">
-              <strong>${fmt(l.product.price * l.qty)}</strong>
-              <button type="button" class="link-btn" data-cart-remove>Retirer</button>
+            <div class="cart-actions">
+              <div class="stepper small" role="group" aria-label="Quantité de ${esc(l.product.name)}">
+                <button type="button" data-cart-qty="-1" aria-label="Diminuer la quantité">−</button>
+                <output>${l.qty}</output>
+                <button type="button" data-cart-qty="1" aria-label="Augmenter la quantité">+</button>
+              </div>
+              <strong class="cart-price">${fmt(l.product.price * l.qty)}</strong>
+              <button type="button" class="link-btn cart-remove" data-cart-remove>Retirer</button>
             </div>
           </li>`).join("")}
       </ul>
