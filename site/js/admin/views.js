@@ -308,6 +308,8 @@
   window.BAAdmin.views = {
     SECTIONS,
     render: (key, route) => RENDER[key](route),
+    /* Modules complémentaires (ex. contenus) : ajoutent des sections au menu et des vues */
+    extend: (sections, renders) => { SECTIONS.push(...sections); Object.assign(RENDER, renders); },
     setSubFilter
   };
 })();

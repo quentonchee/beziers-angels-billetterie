@@ -151,6 +151,9 @@
   });
 
   /* ---------- Page ---------- */
+  /* Exposé pour les modules complémentaires (js/admin/content.js) */
+  window.BAAdmin.router = { ACTIONS, FORMS, paint };
+
   window.NEWPAGES.pages.admin = () => {
     const html = page();
     setTimeout(mountPlan, 0);

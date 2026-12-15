@@ -64,13 +64,13 @@
   }
 
   /* Actualités : titres et textes repris du site officiel, dates dans l'ordre de la liste officielle */
-  const NEWS_DATES = ["2026-12-06", "2026-12-04", "2026-12-01", "2026-11-28", "2026-11-23", "2026-11-21", "2026-11-18", "2026-11-17", "2026-11-14"];
-  const NEWS_ITEMS = CONTENT.news.map((n, i) => ({ idx: i, title: n.title, paras: n.paras, date: NEWS_DATES[i] }));
+  /* Les actualités viennent de BA_CMS (modifiables dans l'espace club) */
+  const newsItems = () => BA_CMS.news();
 
   function newsList(items) {
     return `<ul class="news-list">${items.map((n) => {
       const d = dayLabel(n.date);
-      return `<li><time datetime="${n.date}"><b>${d.d}</b> ${d.m}</time><a href="#actu/${n.idx}">${esc(n.title)}</a></li>`;
+      return `<li><time datetime="${n.date}"><b>${d.d}</b> ${d.m}</time><a href="#actu/${esc(n.id)}">${esc(n.title)}</a></li>`;
     }).join("")}</ul>`;
   }
 
@@ -114,7 +114,7 @@
         </section>
         <section class="band">
           <div class="wrap two">
-            <div><h2>Actualités</h2>${newsList(NEWS_ITEMS.slice(0, 5))}<p class="link-row"><a href="#actus">Toutes les actualités</a></p></div>
+            <div><h2>Actualités</h2>${newsList(newsItems().slice(0, 5))}<p class="link-row"><a href="#actus">Toutes les actualités</a></p></div>
             <div><h2>Prochains matchs</h2>${matchList(MATCHES.slice(0, 3))}<p class="link-row"><a href="#equipe-calendrier">Tout le calendrier</a></p></div>
           </div>
         </section>
@@ -127,12 +127,12 @@
     },
 
     actus() {
-      return `<section class="band"><div class="wrap">${pageHead("Actus")}${newsList(NEWS_ITEMS)}${officialLink(OFFICIAL + "/actus", "Toutes les actus sur le site officiel")}</div></section>`;
+      return `<section class="band"><div class="wrap">${pageHead("Actus")}${newsList(newsItems())}${officialLink(OFFICIAL + "/actus", "Toutes les actus sur le site officiel")}</div></section>`;
     },
 
-    "club-supporters"() { return textPage("Club des supporters", CONTENT.pages["club-supporters"] || [], "https://www.beziers-angels.com/articles/6DC732A5-FAE9-4B42-BB70-7AB1941290A7"); },
-    "club-historique"() { return textPage("Historique", [], "https://www.beziers-angels.com/articles/9A70B956-91E6-46B6-AFBE-0851288E690E"); },
-    "club-organigramme"() { return textPage("Organigramme", [], "https://www.beziers-angels.com/articles/F98D4B80-26D8-4BD1-B43D-EB42485AA332"); },
+    "club-supporters"() { return textPage(BA_CMS.page("club-supporters").title, BA_CMS.page("club-supporters").paras,"https://www.beziers-angels.com/articles/6DC732A5-FAE9-4B42-BB70-7AB1941290A7"); },
+    "club-historique"() { return textPage(BA_CMS.page("historique").title, BA_CMS.page("historique").paras,"https://www.beziers-angels.com/articles/9A70B956-91E6-46B6-AFBE-0851288E690E"); },
+    "club-organigramme"() { return textPage(BA_CMS.page("organigramme").title, BA_CMS.page("organigramme").paras,"https://www.beziers-angels.com/articles/F98D4B80-26D8-4BD1-B43D-EB42485AA332"); },
 
     "equipe-effectif"() {
       return `<section class="band"><div class="wrap">${pageHead("Effectif")}
@@ -159,7 +159,7 @@
 
     boutique() { return generic("Boutique", "Articles aux couleurs du club.", OFFICIAL + "/boutique"); },
     "business-club"() { return generic("Business club", "Offres pour les entreprises partenaires.", OFFICIAL); },
-    "devenir-partenaire"() { return textPage("Devenir partenaire", CONTENT.pages["devenir-partenaire"] || [], "https://www.beziers-angels.com/articles/3BEEA2D6-52B0-49BE-BD8C-647DCFF46AD0"); },
+    "devenir-partenaire"() { return textPage(BA_CMS.page("devenir-partenaire").title, BA_CMS.page("devenir-partenaire").paras,"https://www.beziers-angels.com/articles/3BEEA2D6-52B0-49BE-BD8C-647DCFF46AD0"); },
     "nos-partenaires"() {
       return `<section class="band"><div class="wrap">${pageHead("Nos partenaires")}${partnersGrid()}</div></section>`;
     },
@@ -186,9 +186,9 @@
       </div></section>`;
     },
 
-    presse() { return textPage("Presse", CONTENT.pages.presse || [], "https://www.beziers-angels.com/articles/426B9C99-C79C-4C15-8763-EF3F82D807D4"); },
+    presse() { return textPage(BA_CMS.page("presse").title, BA_CMS.page("presse").paras,"https://www.beziers-angels.com/articles/426B9C99-C79C-4C15-8763-EF3F82D807D4"); },
     actu(idx) {
-      const n = NEWS_ITEMS[Number(idx)];
+      const n = BA_CMS.news().find((x) => x.id === String(idx));
       if (!n) return PAGES.actus();
       const d = dayLabel(n.date);
       return `<section class="band"><div class="wrap narrow article">
@@ -205,16 +205,8 @@
         <p>Votre panier est dans la billetterie.</p>
         <a class="btn btn-accent" href="#billetterie">Aller à la billetterie</a></div></section>`;
     },
-    mentions() {
-      return textPage("Mentions légales", [
-        { tag: "p", text: "Éditeur : Béziers Angels, Palais des Sports Béziers Méditerranée, 30 Rue Suzanne Noël, 34500 Béziers." },
-        { tag: "p", text: "Contact : téléphone 04.67.28.01.28, email contact@beziers-angels.com. Secrétariat du lundi au vendredi, de 10h00 à 17h00." },
-        { tag: "p", text: "Crédits photos : photographe officiel Béziers Angels, Léa Burckel." },
-        { tag: "p", text: "Directeur de la publication, forme juridique, numéro d'immatriculation et hébergeur : à compléter par le club avant mise en ligne. Ces informations ne figurent pas dans les pages publiques du site officiel." },
-        { tag: "p", text: "Démonstration : la billetterie, le panier et l'espace compte de cette maquette ne transmettent aucune donnée à un serveur. Les informations saisies restent dans le navigateur." }
-      ], OFFICIAL + "/mentions-legales");
-    },
-    cgv() { return textPage("Conditions générales de vente", CONTENT.pages.cgv || [], OFFICIAL + "/conditions-generales-de-vente"); }
+    mentions() { return textPage(BA_CMS.page("mentions").title, BA_CMS.page("mentions").paras, OFFICIAL + "/mentions-legales"); },
+    cgv() { return textPage(BA_CMS.page("cgv").title, BA_CMS.page("cgv").paras,OFFICIAL + "/conditions-generales-de-vente"); }
   };
 
   function generic(title, text, url) {
@@ -224,7 +216,7 @@
   }
 
   function partnersGrid() {
-    return `<ul class="partners">${PARTNERS.map((p) => `<li class="partner"><img src="${p.file}" alt="${esc(p.name)}" loading="lazy"></li>`).join("")}</ul>`;
+    return `<ul class="partners">${BA_CMS.partners().map((p) => `<li class="partner"><img src="${p.file}" alt="${esc(p.name)}" loading="lazy"></li>`).join("")}</ul>`;
   }
 
   /* ---------- Billetterie : gabarit ---------- */
@@ -626,7 +618,9 @@
     $("#contact-form").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!e.target.checkValidity()) return toast("Remplissez les champs demandés.");
-      toast("Démonstration : message non envoyé.");
+      const d = new FormData(e.target);
+      BA_CMS.addMessage({ nom: d.get("nom"), email: d.get("email"), message: d.get("message") });
+      toast("Message enregistré dans l'espace club (démonstration).");
       e.target.reset();
     });
   }
@@ -691,7 +685,8 @@
       }
       if (e.target.id === "newsletter") {
         e.preventDefault();
-        toast("Démonstration : inscription non enregistrée.");
+        const ok = BA_CMS.subscribe(e.target.querySelector("input").value);
+        toast(ok ? "Inscription à la newsletter enregistrée (démonstration)." : "Adresse invalide ou déjà inscrite.");
         e.target.reset();
       }
     });
