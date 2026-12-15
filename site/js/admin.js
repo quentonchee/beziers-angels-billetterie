@@ -17,6 +17,7 @@
     ["vip", "Abonnements VIP"],
     ["matchs", "Matchs et ventes"],
     ["pmr", "Demandes PMR"],
+    ["commandes", "Commandes en ligne"],
     ["boutique", "Boutique et stocks"]
   ];
 
@@ -117,9 +118,12 @@
     if (!n) return [];
     return SEAT_LIST.map((s) => [hash(s.id + "|" + m.id), s.id]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
   }
+  // Commandes passées sur le site (ba_orders, écrites par la billetterie et le panier)
+  const ONLINE_KEY = "ba_orders";
+  function readOrders() { try { return JSON.parse(localStorage.getItem(ONLINE_KEY) || "[]"); } catch (e) { return []; } }
+  function writeOrders(list) { localStorage.setItem(ONLINE_KEY, JSON.stringify(list)); }
   function localSold(m) {
-    const all = JSON.parse(localStorage.getItem("ba_reservations") || "[]");
-    return all.filter((r) => r.match === m.id).flatMap((r) => r.seats || []);
+    return readOrders().flatMap((o) => (o.tickets || []).filter((t) => t.matchId === m.id).map((t) => t.id));
   }
   const blockedSet = () => new Set(readBlocked().flatMap((b) => b.seats));
   const soldSet = (m) => { const bl = blockedSet(); return new Set([...demoSold(m), ...localSold(m)].filter((id) => !bl.has(id))); };
@@ -447,7 +451,33 @@
     return false;
   }
 
-  const VIEWS = { tableau: viewTableau, abonnements: viewAbonnements, vip: viewVip, matchs: viewMatchs, pmr: viewPmr, boutique: viewBoutique };
+  /* Commandes passées sur le site : billets (places vendues), articles, PMR à vérifier */
+  const PMR_LABEL = { "a-verifier": "À vérifier", valide: "Validée", refuse: "Refusée" };
+  function viewCommandes() {
+    const orders = readOrders().slice().reverse();
+    const billets = orders.reduce((a, o) => a + (o.tickets || []).length, 0);
+    const montant = orders.reduce((a, o) => a + (o.total || 0), 0);
+    const aVerifier = orders.filter((o) => o.pmr && o.pmr.status === "a-verifier").length;
+    const rows = orders.map((o) => {
+      const places = (o.tickets || []).map((t) => `${esc((MATCHES.find((x) => x.id === t.matchId) || {}).opponent || "")} · ${esc(t.label)} rang ${t.row} siège ${t.num}`);
+      const boutique = (o.items || []).reduce((a, i) => a + i.qty, 0);
+      const pmr = o.pmr
+        ? `<span class="admin-pill ${PILL_PMR[o.pmr.status]}">${PMR_LABEL[o.pmr.status]}</span>${o.pmr.status === "a-verifier" ? `<div class="admin-actions"><button type="button" class="admin-btn" data-admin="cmd-pmr:${o.ref}:valide">Valider</button><button type="button" class="admin-btn is-danger" data-admin="cmd-pmr:${o.ref}:refuse">Refuser</button></div>` : ""}`
+        : "—";
+      return `<tr><td>${esc(o.ref)}</td><td>${new Date(o.date).toLocaleDateString("fr-FR")}</td><td>${esc(o.buyer.prenom)} ${esc(o.buyer.nom)}<br><span class="muted small">${esc(o.buyer.email)}</span></td><td>${places.length ? places.join("<br>") : "—"}</td><td>${boutique ? boutique + " article(s)" : "—"}</td><td>${esc(o.paiement)}</td><td>${pmr}</td><td><b>${eur(o.total)}</b></td></tr>`;
+    }).join("");
+    return `<h2 class="admin-h">Commandes en ligne</h2>
+      <p class="muted">Commandes passées depuis la billetterie et la boutique de cet appareil (démonstration). Les places commandées sont retirées de la vente.</p>
+      <div class="admin-kpis">
+        ${kpi("Commandes", orders.length, "passées sur le site")}
+        ${kpi("Billets", billets, "places vendues en ligne")}
+        ${kpi("Montant", eur(montant), "encaissé (fictif)")}
+        ${kpi("PMR à vérifier", aVerifier, "justificatifs en attente")}
+      </div>
+      ${orders.length ? tableWrap(["Référence", "Date", "Acheteur", "Places", "Boutique", "Paiement", "PMR", "Total"], rows) : `<p class="empty">Aucune commande pour l'instant. Passez une commande depuis la billetterie pour la voir ici.</p>`}`;
+  }
+
+  const VIEWS = { tableau: viewTableau, abonnements: viewAbonnements, vip: viewVip, matchs: viewMatchs, pmr: viewPmr, commandes: viewCommandes, boutique: viewBoutique };
 
   function shell(sec, body) {
     return `<section class="band admin"><div class="wrap">
@@ -487,6 +517,11 @@
     }
     else if (act === "vente") vente[id] = !vente[id];
     else if (act === "pmr") { const p = PMR.find((x) => x.id === id); if (p) { p.statut = extra; msg = `Demande ${id} : ${PMR_STATUTS[extra].toLowerCase()} (démo).`; } }
+    else if (act === "cmd-pmr") {
+      const list = readOrders();
+      const o = list.find((x) => x.ref === id);
+      if (o && o.pmr) { o.pmr.status = extra; writeOrders(list); msg = `Justificatif PMR de ${id} : ${PMR_LABEL[extra].toLowerCase()} (démo).`; }
+    }
     else if (act === "liberer") {
       const list = readBlocked();
       const b = list.find((x) => x.id === id);

@@ -227,9 +227,9 @@
           <div class="shop-head">
             <h1>Billetterie</h1>
             <ol class="stepper" aria-label="Étapes">
-              <li class="is-active" data-step="1"><b>1</b> Match et places</li>
-              <li data-step="2"><b>2</b> Mes informations</li>
-              <li data-step="3"><b>3</b> Confirmation</li>
+              <li class="is-active"><b>1</b> Choisir mes places</li>
+              <li><b>2</b> Panier</li>
+              <li><b>3</b> Paiement et confirmation</li>
             </ol>
           </div>
           <div class="shop-grid">
@@ -260,58 +260,14 @@
                   <div class="plan-scale" id="plan-scale"><div class="plan-3d" id="plan"></div></div>
                   <div class="plan-tip" id="plan-tip" hidden role="status" aria-live="polite"></div>
                 </div>
+                <div class="rail" aria-label="Actions rapides">
+                  <button type="button" class="rail-btn" data-rail="find"><span class="rail-ico" aria-hidden="true">+2</span><span>Trouver 2</span></button>
+                  <button type="button" class="rail-btn" data-rail="cart"><span class="rail-ico" aria-hidden="true"><b id="rail-count">0</b></span><span>Mes places</span></button>
+                  <button type="button" class="rail-btn" data-rail="view"><span class="rail-ico" aria-hidden="true">◎</span><span>Ma place</span></button>
+                </div>
                 <ul class="legend" id="zone-legend"></ul>
               </div>
 
-              <div class="step" data-panel="2" hidden>
-                <h2 class="sub-h">Mes informations</h2>
-                <form id="buyer-form" novalidate>
-                  <div class="form-grid">
-                    <label class="field"><span>Prénom</span><input name="prenom" required autocomplete="given-name"></label>
-                    <label class="field"><span>Nom</span><input name="nom" required autocomplete="family-name"></label>
-                    <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
-                    <label class="field"><span>Téléphone</span><input name="tel" type="tel" autocomplete="tel"></label>
-                  </div>
-                  <div id="pmr-block" class="pmr-block" hidden>
-                    <h3>Places PMR · justificatif obligatoire</h3>
-                    <p class="muted small">Réservé aux personnes à mobilité réduite et à leur accompagnant. Le club vérifie le justificatif sous 48 h ouvrées avant d'émettre les billets.</p>
-                    <div class="form-grid">
-                      <label class="field"><span>Type de justificatif</span>
-                        <select name="pmr_type">
-                          <option value="">Choisir</option>
-                          <option value="cmi-stat">Carte mobilité inclusion, mention « stationnement »</option>
-                          <option value="cmi-inv">Carte mobilité inclusion, mention « invalidité »</option>
-                          <option value="attestation-medicale">Attestation médicale de mobilité réduite</option>
-                          <option value="fauteuil">Justificatif d'usage d'un fauteuil roulant</option>
-                        </select>
-                      </label>
-                      <label class="field"><span>Accompagnants (un par place max.)</span>
-                        <select name="pmr_companions"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
-                      </label>
-                      <label class="field full"><span>Fichier (PDF, JPG ou PNG, 5 Mo max)</span>
-                        <input name="pmr_file" type="file" accept=".pdf,.jpg,.jpeg,.png">
-                      </label>
-                    </div>
-                    <label class="check"><input type="checkbox" name="pmr_attest"> Je certifie que le justificatif est authentique et que la personne est bien présente au match.</label>
-                  </div>
-                  <label class="check"><input type="checkbox" name="cgv"> J'accepte les conditions générales de vente et le règlement du Palais des Sports.</label>
-                  <div class="step-nav">
-                    <button type="button" class="btn btn-ghost" data-go="1">Retour au plan</button>
-                    <button type="button" class="btn btn-accent" data-go="3">Voir le récapitulatif</button>
-                  </div>
-                </form>
-              </div>
-
-              <div class="step" data-panel="3" hidden>
-                <h2 class="sub-h">Récapitulatif</h2>
-                <div id="recap" class="recap"></div>
-                <div class="notice"><b>Démonstration.</b> Aucun paiement n'est encaissé et rien n'est envoyé au club. Le paiement et le stockage des justificatifs doivent être branchés sur un serveur ou un prestataire de billetterie avant la mise en ligne.</div>
-                <div class="step-nav">
-                  <button class="btn btn-ghost" data-go="2">Modifier</button>
-                  <button class="btn btn-accent" id="confirm-btn">Confirmer ma réservation</button>
-                </div>
-                <div id="done" class="done" hidden><h3>Réservation enregistrée</h3><p id="done-text"></p></div>
-              </div>
             </div>
 
             <aside class="cart" aria-label="Mes places">
@@ -320,6 +276,7 @@
               <ul class="seat-list" id="seat-list"></ul>
               <ul id="cart-lines" class="cart-lines"></ul>
               <div class="cart-total"><span>Total</span><strong id="cart-total">0 €</strong></div>
+              <button type="button" class="btn btn-accent btn-block" id="add-cart" disabled>Ajouter au panier</button>
               <p class="muted small">Tarifs indicatifs, à confirmer avec le club.</p>
             </aside>
           </div>
@@ -354,7 +311,6 @@
     if (name === "billetterie") initShop();
     if (lockedMatch) document.querySelector(".plan-head")?.scrollIntoView({ block: "start" });
     if (name === "accueil") startCountdown();
-    if (name === "compte") renderAccountPage();
     if (name === "contact") bindContact();
     if (name === "equipe-calendrier" || name === "accueil") { /* rien de plus */ }
     $$("#nav .is-current, #util .is-current").forEach((a) => a.classList.remove("is-current"));
@@ -428,7 +384,7 @@
         if (!id) { tip.hidden = true; return; }
         const s = seatInfo(id);
         tip.hidden = false;
-        tip.textContent = `${s.label} · rang ${s.row}, siège ${s.num} · ${fmt(s.price)}${blockedIds().has(id) ? " · réservée à un abonné" : ""}`;
+        tip.textContent = `${s.label} · rang ${s.row}, siège ${s.num} · ${fmt(s.price)}${blockedIds().has(id) ? " · réservée à un abonné" : BA.unavailable(state.matchId).has(id) ? " · déjà vendue" : ""}`;
       }
     });
     refreshSeats();
@@ -488,6 +444,7 @@
     const selecting = force !== undefined ? force : !state.seats.has(id);
     if (selecting) {
       if (blockedIds().has(id)) return toast("Cette place est réservée à un abonné pour la saison.");
+      if (BA.unavailable(state.matchId).has(id)) return toast("Cette place est déjà vendue ou dans un panier.");
       const seat = seatInfo(id);
       if (state.seats.size >= MAX_SEATS) return toast(`Maximum ${MAX_SEATS} places par commande.`);
       if (seat.pmr && pmrCount() >= MAX_PMR) return toast(`Maximum ${MAX_PMR} places PMR par commande.`);
@@ -502,12 +459,14 @@
   function refreshSeats() {
     if (!plan) return;
     plan.setSelected([...state.seats.keys()]);
-    plan.setTints(new Map([...blockedIds()].map((id) => [id, "blocked"])));
+    const tints = new Map([...BA.unavailable(state.matchId)].map((id) => [id, "sold"]));
+    blockedIds().forEach((id) => tints.set(id, "blocked"));
+    plan.setTints(tints);
   }
 
   /* Cherche n places voisines libres, en partant des rangées centrales de chaque bloc. */
   function findBest(zoneKey, n) {
-    const blocked = blockedIds();
+    const blocked = new Set([...blockedIds(), ...BA.unavailable(state.matchId)]);
     for (const b of SEAT_BLOCKS.filter((x) => x.zone === zoneKey)) {
       const inBlock = SEAT_LIST.filter((s) => s.block === b.id);
       const rowNums = [...new Set(inBlock.map((s) => s.row))].sort((a, c) => a - c);
@@ -580,14 +539,7 @@
       groups[s.zone] = groups[s.zone] || { label: s.label, qty: 0, unit: s.price, pmr: s.pmr };
       groups[s.zone].qty += 1;
     });
-    const lines = Object.values(groups).map((g) => ({ label: g.pmr ? "Place PMR" : g.label, qty: g.qty, total: g.qty * g.unit }));
-    const pmrN = pmrCount();
-    if (pmrN) {
-      const f = $("#buyer-form");
-      const comp = Math.min(Number(f ? f.pmr_companions.value : 0), pmrN);
-      if (comp) lines.push({ label: "Accompagnant PMR", qty: comp, total: comp * PMR_COMPANION_PRICE });
-    }
-    return lines;
+    return Object.values(groups).map((g) => ({ label: g.pmr ? "Place PMR" : g.label, qty: g.qty, total: g.qty * g.unit }));
   }
 
   function renderCart() {
@@ -598,92 +550,23 @@
       ? lines.map((l) => `<li><span>${l.qty} × ${l.label}</span><span>${fmt(l.total)}</span></li>`).join("")
       : `<li class="muted">Aucun billet pour l'instant.</li>`;
     if ($("#cart-total")) $("#cart-total").textContent = fmt(total);
+    if ($("#rail-count")) $("#rail-count").textContent = count;
     $("#bar-count").textContent = count ? `${count} place${count > 1 ? "s" : ""}` : "Aucune place";
     $("#bar-total").textContent = fmt(total);
     $("#bar-next").disabled = count === 0;
+    $("#add-cart").disabled = count === 0;
   }
 
-  function showStep(n) {
-    state.step = n;
-    $$(".step").forEach((p) => (p.hidden = Number(p.dataset.panel) !== n));
-    $$(".stepper li").forEach((li) => {
-      const s = Number(li.dataset.step);
-      li.classList.toggle("is-active", s === n);
-      li.classList.toggle("is-done", s < n);
-    });
-    if (n === 2) syncPmrBlock();
-    if (n === 3) renderRecap();
-    $("#bar-next").textContent = n === 1 ? "Mes informations" : n === 2 ? "Récapitulatif" : "Confirmer";
-    renderCart();
-  }
-
-  function goStep(n) {
-    if (n >= 2 && state.seats.size === 0) return toast("Choisissez au moins une place sur le plan.");
-    if (n === 3 && !validateBuyer(true)) return;
-    showStep(n);
-    $("#shop-top")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function syncPmrBlock() {
-    const has = pmrCount() > 0;
-    $("#pmr-block").hidden = !has;
-    const f = $("#buyer-form");
-    ["pmr_type", "pmr_file", "pmr_attest"].forEach((n) => (f[n].required = has));
-  }
-
-  function validateBuyer(showMsg) {
-    const f = $("#buyer-form");
-    const err = (() => {
-      if (!f.prenom.value.trim() || !f.nom.value.trim()) return "Renseignez votre prénom et votre nom.";
-      if (!/^\S+@\S+\.\S+$/.test(f.email.value)) return "Adresse email invalide.";
-      if (!f.cgv.checked) return "Acceptez les conditions générales de vente.";
-      if (pmrCount() > 0) {
-        if (!f.pmr_type.value) return "Choisissez le type de justificatif PMR.";
-        const file = f.pmr_file.files[0];
-        if (!file) return "Ajoutez le justificatif PMR.";
-        if (file.size > 5 * 1024 * 1024) return "Le justificatif dépasse 5 Mo.";
-        if (!f.pmr_attest.checked) return "Cochez l'attestation sur le justificatif PMR.";
-      }
-      return null;
-    })();
-    if (err && showMsg) toast(err);
-    return !err;
-  }
-
-  function renderRecap() {
-    const f = $("#buyer-form");
-    const m = MATCHES.find((x) => x.id === state.matchId);
-    const lines = cartLines();
-    const total = lines.reduce((s, l) => s + l.total, 0);
-    const seatsTxt = [...state.seats.values()].map((s) => `${s.label} · rang ${s.row}, siège ${s.num}`).join("<br>");
-    $("#recap").innerHTML = `
-      <p><b>Béziers Angels vs ${m.opponent}</b><br><span class="muted">${matchLabel(m)} · ${CLUB.venue}</span></p>
-      <p class="muted small">${seatsTxt}</p>
-      <ul class="cart-lines">${lines.map((l) => `<li><span>${l.qty} × ${l.label}</span><span>${fmt(l.total)}</span></li>`).join("")}</ul>
-      <div class="cart-total"><span>Total</span><strong>${fmt(total)}</strong></div>
-      <p class="muted small">Acheteur : ${esc(f.prenom.value)} ${esc(f.nom.value)} · ${esc(f.email.value)}</p>
-      ${pmrCount() ? `<p class="muted small">Justificatif : ${esc(f.pmr_file.files[0]?.name || "non ajouté")} · en attente de vérification par le club.</p>` : ""}`;
-  }
-
-  function confirmReservation() {
-    if (!validateBuyer(true)) return;
-    const f = $("#buyer-form");
-    const record = {
-      createdAt: new Date().toISOString(),
-      match: state.matchId,
-      seats: [...state.seats.keys()],
-      pmr: pmrCount() ? { seats: pmrCount(), companions: Number(f.pmr_companions.value || 0), type: f.pmr_type.value, file: f.pmr_file.files[0].name, status: "pending" } : null,
-      buyer: { prenom: f.prenom.value, nom: f.nom.value, email: f.email.value, tel: f.tel.value }
-    };
-    // Démo : sauvegarde locale seulement.
-    const all = JSON.parse(localStorage.getItem("ba_reservations") || "[]");
-    all.push(record);
-    localStorage.setItem("ba_reservations", JSON.stringify(all));
-    $("#confirm-btn").disabled = true;
-    $("#done").hidden = false;
-    $("#done-text").textContent = pmrCount()
-      ? "Votre demande de place PMR est enregistrée. Le club vérifie votre justificatif sous 48 h ouvrées, puis envoie vos billets par email."
-      : "Vos billets seront envoyés par email à l'adresse indiquée.";
+  function addToCart() {
+    const seats = [...state.seats.values()];
+    if (!seats.length) return toast("Choisissez au moins une place sur le plan.");
+    const res = BA.addTickets(state.matchId, seats);
+    if (!res.ok) return toast(res.msg);
+    state.seats.clear();
+    refreshSeats();
+    renderSummary();
+    toast(`${seats.length} place${seats.length > 1 ? "s" : ""} ajoutée${seats.length > 1 ? "s" : ""} au panier.`);
+    location.hash = "#panier";
   }
 
   function initShop() {
@@ -693,9 +576,27 @@
     setZoom(1);
     refreshSeats();
     renderSummary();
-    showStep(state.step);
-    $("#buyer-form").addEventListener("input", renderCart);
-    $("#buyer-form").addEventListener("change", () => { syncPmrBlock(); renderCart(); });
+    renderCart();
+    bindSwipe();
+  }
+
+  /* Téléphone : balayage vertical pour passer d'une étape à l'autre (sans toucher au plan 3D ni aux champs). */
+  function bindSwipe() {
+    let start = null;
+    const main = $(".shop-main");
+    main.addEventListener("touchstart", (e) => {
+      if (e.target.closest("#plan-viewport, input, select, textarea, label, .rail, .cart")) { start = null; return; }
+      const p = e.touches[0];
+      start = { x: p.clientX, y: p.clientY };
+    }, { passive: true });
+    main.addEventListener("touchend", (e) => {
+      if (!start || window.innerWidth >= 900) return;
+      const p = e.changedTouches[0];
+      const dx = p.clientX - start.x, dy = p.clientY - start.y;
+      start = null;
+      if (Math.abs(dy) < 70 || Math.abs(dx) > Math.abs(dy) * 0.6) return;
+      if (dy < 0 && state.seats.size) addToCart();
+    }, { passive: true });
   }
 
   /* ---------- Compte (démo, sans mot de passe) ---------- */
@@ -758,10 +659,15 @@
       if ((el = t("[data-zone-pick]"))) focusBlock(SEAT_BLOCKS.find((b) => b.zone === el.dataset.zonePick).id);
       if ((el = t("[data-zone-find]"))) findBest(el.dataset.zoneFind, 2);
       if ((el = t("[data-zoom]"))) setZoom(el.dataset.zoom === "reset" ? 1 : zoom + Number(el.dataset.zoom));
-      if ((el = t("[data-go]"))) goStep(Number(el.dataset.go));
-      if ((el = t("#bar-next"))) { if (state.step === 3) confirmReservation(); else goStep(state.step + 1); }
-      if (t("#confirm-btn")) confirmReservation();
-      if (t("[data-logout]")) { localStorage.removeItem("ba_user"); renderAccount(t("[data-logout]").closest("#account-view-page, #account-view")); toast("Vous êtes déconnecté."); }
+      if ((el = t("[data-rail]"))) {
+        const a = el.dataset.rail;
+        if (a === "find") findBest(Object.keys(ZONES)[0], 2);
+        if (a === "cart") $(".cart").classList.toggle("is-open");
+        if (a === "view") $("#plan-view").click();
+      }
+      if (!t(".cart") && !t("[data-rail]") && $(".cart.is-open")) $(".cart").classList.remove("is-open");
+      if ((el = t("#bar-next")) || (el = t("#add-cart"))) addToCart();
+      if (t("[data-logout]")) { localStorage.removeItem("ba_user"); renderAccount($("#account-view")); render(); toast("Vous êtes déconnecté."); }
       if (t("#account-btn") || t("[data-open-account]")) $("#account-dialog").showModal();
       if (t("[data-close-dialog]")) $("#account-dialog").close();
     });
