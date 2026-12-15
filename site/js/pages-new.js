@@ -352,7 +352,10 @@
   function renderClassement() {
     return `<section class="band"><div class="wrap">
       <header class="page-head"><h1>Classement</h1><p class="lede">Saforelle Volstar, saison 2026-2027.</p></header>
-      <div class="notice">Le classement n'est pas encore repris dans la maquette : il est affiché sur le site officiel par un outil externe, chargé par JavaScript.</div>
+      <div class="classement">
+        <iframe src="https://scorenco.com/widget/637e483b7b214d09d9ce608d/" title="Classement Saforelle Volstar, saison 2026-2027" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+      <p class="muted small">Classement fourni par l'outil externe utilisé sur le site officiel du club.</p>
     </div></section>`;
   }
 
