@@ -918,3 +918,28 @@ input, select { transition: border-color .2s ease, box-shadow .2s ease; }
   .admin-nav a:hover { background: var(--bg-2); }
   .admin-nav a[aria-current="page"] { background: var(--navy); color: #fff; }
 }
+
+/* Responsive : corrections sur toutes les largeurs (320 px à 1 280 px et plus) */
+.wrap, .top-in, .foot .wrap { max-width: 100%; }
+.legend li, .legend-btn > * { min-width: 0; }
+.legend li { grid-template-columns: minmax(0, 1fr) auto; }
+.legend-find { white-space: normal; text-align: center; line-height: 1.15; padding: 0 10px; }
+.admin-form > * { min-width: 0; }
+.admin-form input, .admin-form select, .admin-form textarea { width: 100%; max-width: 100%; min-width: 0; }
+@media (min-width: 720px) {
+  .admin-form { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
+  .admin-form > button { justify-self: start; }
+}
+@media (min-width: 900px) {
+  .nav a, .dd-btn { white-space: nowrap; }
+}
+@media (min-width: 900px) and (max-width: 1139px) {
+  .nav { gap: 1rem; margin-left: 1rem; }
+  .nav a, .dd-btn { font-size: .88rem; }
+  .util { gap: 18px; }
+}
+
+/* Classement : widget externe intégré (même outil que le site officiel) */
+.classement { margin: 1.2rem 0 .6rem; border-radius: var(--r-lg); overflow: hidden; background: #fff; border: 1px solid var(--line); }
+.classement iframe { display: block; width: 100%; min-height: 560px; border: 0; }
+@media (min-width: 900px) { .classement iframe { min-height: 680px; } }

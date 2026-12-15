@@ -77,7 +77,7 @@
   function textPage(title, paras, url) {
     const body = paras.length
       ? paras.map((p) => (p.tag === "p" || p.tag === "li" ? `<p>${esc(p.text)}</p>` : `<h2 class="sub-h">${esc(p.text)}</h2>`)).join("")
-      : `<p class="muted">Cette page contient surtout des visuels : consultez-la sur le site officiel.</p>`;
+      : `<p class="muted">Le club n'a pas encore publié de texte pour cette page sur son site officiel.</p>`;
     return `<section class="band"><div class="wrap narrow article">${pageHead(title)}<div class="prose">${body}</div>${officialLink(url)}</div></section>`;
   }
 
@@ -205,7 +205,15 @@
         <p>Votre panier est dans la billetterie.</p>
         <a class="btn btn-accent" href="#billetterie">Aller à la billetterie</a></div></section>`;
     },
-    mentions() { return textPage("Mentions légales", [], OFFICIAL + "/mentions-legales"); },
+    mentions() {
+      return textPage("Mentions légales", [
+        { tag: "p", text: "Éditeur : Béziers Angels, Palais des Sports Béziers Méditerranée, 30 Rue Suzanne Noël, 34500 Béziers." },
+        { tag: "p", text: "Contact : téléphone 04.67.28.01.28, email contact@beziers-angels.com. Secrétariat du lundi au vendredi, de 10h00 à 17h00." },
+        { tag: "p", text: "Crédits photos : photographe officiel Béziers Angels, Léa Burckel." },
+        { tag: "p", text: "Directeur de la publication, forme juridique, numéro d'immatriculation et hébergeur : à compléter par le club avant mise en ligne. Ces informations ne figurent pas dans les pages publiques du site officiel." },
+        { tag: "p", text: "Démonstration : la billetterie, le panier et l'espace compte de cette maquette ne transmettent aucune donnée à un serveur. Les informations saisies restent dans le navigateur." }
+      ], OFFICIAL + "/mentions-legales");
+    },
     cgv() { return textPage("Conditions générales de vente", CONTENT.pages.cgv || [], OFFICIAL + "/conditions-generales-de-vente"); }
   };
 
